@@ -16,9 +16,11 @@ The whole guide is a single static page with no framework, no build step at runt
 | **Before vs after** | Every measured improvement from the sources in one table |
 | **Lessons from the field** | Real problems teams hit and how they fixed them |
 | **Interview terms** | 53 terms, each with the word's meaning, the exact definition, a memory trick and likely interview questions with short answers |
+| **Most asked questions** | 24 interview questions ranked by how many of eight public collections include them, each with a model answer, what the interviewer is checking and a link to the lesson |
+| **Real interview experiences** | Nine self-reported interview loops and four aggregate studies, with recurring patterns and a four-week prep plan |
 | **Glossary, reading plan, courses, sources** | A 4-week reading order, the free courses the labs publish, and every source grouped |
 
-In numbers: 22 lessons, 12 original diagrams, 13 before/after bar charts, 43 glossary entries and 53 interview terms.
+In numbers: 22 lessons, 12 original diagrams, 13 before/after bar charts, 43 glossary entries, 53 interview terms, 24 ranked interview questions and 9 interview experiences. Every lesson opens with a box that defines each term it uses, so definitions repeat on every read.
 
 ## Project structure
 
@@ -32,10 +34,14 @@ src/                 Page sections, assembled in file-name order
   06-production.html   Lessons 20-22
   07-wall.html         Before/after results and field lessons
   075-interview.html   Interview terms (generated, see below)
+  076-asked.html       Most asked interview questions (generated)
+  077-experiences.html Real interview experiences (generated)
   08-end.html          Glossary, reading plan, courses, sources, scripts
 scripts/
   build.sh             Concatenates src/ into public/index.html
   build_terms.py       Generates src/075-interview.html from structured term data
+  build_prep.py        Generates src/076-asked.html and src/077-experiences.html
+  add_word_boxes.py    Inserts the per-lesson definition boxes into src/ (idempotent)
 public/
   index.html           The built site (committed, so hosting needs no build step)
   _headers             Security and caching headers for Cloudflare Pages
@@ -46,6 +52,12 @@ public/
 ```sh
 # Regenerate the interview terms section after editing scripts/build_terms.py
 python3 scripts/build_terms.py
+
+# Regenerate the interview questions and experiences sections
+python3 scripts/build_prep.py
+
+# Refresh the definition boxes after editing any lesson
+python3 scripts/add_word_boxes.py
 
 # Rebuild the page
 sh scripts/build.sh
