@@ -1,0 +1,160 @@
+
+<section class="band alt" id="production">
+<div class="wrap">
+<div class="part"><span class="tag">Part 5</span><h2>Production: cost, speed, safety and reliability</h2></div>
+<p class="mute">A demo works once. Production works for thousands of people, every day, within a budget, without leaking data. This part covers what changes.</p>
+
+<!-- L20 -->
+<article class="lesson" id="cost">
+<div class="lhead"><span class="lnum">Lesson 20</span><h3>Cutting cost and latency, with real figures</h3></div>
+<p class="word"><b>Latency</b> = waiting time ("latent" = hidden, delayed). <b>TTFT</b> = time to first token, how long before text starts appearing. <b>p50 / p95</b> = the time that 50% / 95% of requests finish within.</p>
+<p>Cost and latency come from the same place: <b>tokens</b>. Every lever below either sends fewer tokens, makes tokens cheaper, or does work in parallel.</p>
+<div class="grid2">
+<div class="box an"><h4>Everyday picture</h4><p>Running a dhaba. Prep the dal in the morning (caching), bundle the bulk catering orders at night (batching), let the junior cook make chai and the head chef do biryani (routing), and don't put 20 items on a plate when 5 will do (context trimming).</p></div>
+<div class="box mn"><h4>Memory trick</h4><p><b>"Cache, Batch, Route, Trim, Stream."</b></p></div>
+</div>
+
+<h4>1. Prompt caching: reuse the stable start of the prompt</h4>
+<p>If many calls begin with the same long text (system prompt, tool list, a document), the provider can save its processed form and reuse it. You pay much less for the reused part and get the first token sooner. It only works on an <b>exact prefix</b>: put stable content first, changing content last (Lesson 3).</p>
+<div class="tw"><table class="stack"><thead><tr><th>Provider</th><th>How it's priced</th><th>Rules</th></tr></thead><tbody>
+<tr><td>Anthropic</td><td>Cache write 1.25× normal input (5-minute cache) or 2× (1-hour); cache read 0.1× (90% off)</td><td>You mark up to 4 breakpoints; order is tools → system → messages; prefix must be 100% identical; 5-minute life refreshed on each use</td></tr>
+<tr><td>OpenAI</td><td>Automatic; cached input discounted up to 95% (most models bill it at 0.1×, some at 0.05×)</td><td>Prompts of at least 1,024 tokens (newer models); static first; optional <code>prompt_cache_key</code>; watch <code>cached_tokens</code> in the usage field</td></tr>
+</tbody></table></div>
+<div class="ba">
+<div class="barow"><div><h4>Chat with a 100,000-token book (Anthropic)</h4><p>Same question, book cached after the first call.</p></div><div class="bars"><div class="bar"><span>Latency before</span><i class="o" style="width:100%">11.5 s</i></div><div class="bar"><span>Latency after</span><i class="n" style="width:21%">2.4 s (−79%)</i></div><div class="bar"><span>Cost</span><i class="n" style="width:90%">−90%</i></div></div></div>
+<div class="barow"><div><h4>Multi-turn chat with long instructions</h4><p>Anthropic's published example.</p></div><div class="bars"><div class="bar"><span>Latency before</span><i class="o" style="width:100%">≈ 10 s</i></div><div class="bar"><span>Latency after</span><i class="n" style="width:25%">≈ 2.5 s (−75%)</i></div><div class="bar"><span>Cost</span><i class="n" style="width:53%">−53%</i></div></div></div>
+<div class="barow"><div><h4>Many-shot prompt (10k tokens of examples)</h4><p>Anthropic's published example.</p></div><div class="bars"><div class="bar"><span>Latency before</span><i class="o" style="width:100%">1.6 s</i></div><div class="bar"><span>Latency after</span><i class="n" style="width:69%">1.1 s (−31%)</i></div><div class="bar"><span>Cost</span><i class="n" style="width:86%">−86%</i></div></div></div>
+</div>
+
+<h4>Try it: how much would caching save you?</h4>
+<p class="small mute">Uses Anthropic-style pricing: cache writes cost 1.25×, cached reads 0.1×. Change the numbers.</p>
+<div class="calc" id="calc">
+<div>
+<label for="c_calls">Calls per day</label><input id="c_calls" name="c_calls" type="number" value="10000" min="0">
+<label for="c_prefix">Stable prefix tokens per call</label><input id="c_prefix" name="c_prefix" type="number" value="8000" min="0">
+<label for="c_dyn">Changing tokens per call</label><input id="c_dyn" name="c_dyn" type="number" value="500" min="0">
+<label for="c_hit">Cache hit rate, %</label><input id="c_hit" name="c_hit" type="number" value="90" min="0" max="100">
+<label for="c_price">Input price, $ per million tokens</label><input id="c_price" name="c_price" type="number" value="3" min="0" step="0.01">
+</div>
+<div class="out">
+<b id="o_plain">–</b><p>input cost per day without caching</p>
+<b id="o_cache">–</b><p>input cost per day with caching</p>
+<b id="o_save">–</b><p>saved per day, and per 30 days</p>
+</div>
+</div>
+
+<h4>2. Batching: not urgent? Half price</h4>
+<p>Anthropic's Message Batches API and OpenAI's Batch API process requests asynchronously, usually within 24 hours, at <b>50% off</b> input and output. Anthropic allows up to 10,000 requests per batch. Use it for nightly evals, bulk classification, adding context to chunks, data labelling.</p>
+
+<h4>3. Model routing: small model for easy questions</h4>
+<p>Most questions don't need the biggest model. A router sends easy ones to a cheap model and hard ones to a strong model. LMSYS's RouteLLM (routers trained on Chatbot Arena preference data, routing between GPT-4 Turbo and Mixtral) cut costs by <b>85% on MT Bench</b>, 45% on MMLU and 35% on GSM8K while keeping <b>95% of GPT-4's quality</b>.</p>
+<div class="ba"><div class="barow"><div><h4>RouteLLM cost reduction at 95% of GPT-4 quality</h4><p>Bigger bar = more money saved.</p></div><div class="bars"><div class="bar"><span>MT Bench</span><i class="n" style="width:85%">−85%</i></div><div class="bar"><span>MMLU</span><i class="n" style="width:45%">−45%</i></div><div class="bar"><span>GSM8K</span><i class="n" style="width:35%">−35%</i></div></div></div></div>
+
+<h4>4. Trim the context</h4>
+<ul>
+<li>Fewer, better chunks: rerank and send 20, not 100 (Lesson 9). Smaller chunks (Lesson 7).</li>
+<li>Load tools on demand: tool search cut ~77K tokens of definitions to ~8.7K (Lesson 15).</li>
+<li>Filter data in code before it reaches the model: 150,000 → 2,000 tokens in the code-execution example.</li>
+<li>Compact long conversations (Lesson 14). Ask for concise tool responses (72 vs 206 tokens).</li>
+</ul>
+
+<h4>5. OpenAI's seven latency principles</h4>
+<div class="tw"><table class="stack"><thead><tr><th>Principle</th><th>Example</th></tr></thead><tbody>
+<tr><td>Process tokens faster</td><td>Smaller or faster model; fine-tune a small one for a narrow job</td></tr>
+<tr><td>Generate fewer tokens</td><td>Output is the slow part; ask for short answers, compact JSON keys</td></tr>
+<tr><td>Use fewer input tokens</td><td>Shorter prompts; caching of the stable part</td></tr>
+<tr><td>Make fewer requests</td><td>Combine steps that don't need separate calls</td></tr>
+<tr><td>Parallelize</td><td>Run independent calls (retrieval, checks) at the same time</td></tr>
+<tr><td>Make users wait less</td><td>Stream tokens; show progress; do work in the background</td></tr>
+<tr><td>Don't default to an LLM</td><td>Use code, rules, a lookup table or a cache for what doesn't need a model</td></tr>
+</tbody></table></div>
+
+<h4>6. Cache whole answers, and spend tokens where value is</h4>
+<ul>
+<li><b>Response caching</b>: store answers for repeated inputs. Applied-LLMs suggests caching by item ID (like a product ID) rather than raw text, for higher hit rates.</li>
+<li><b>Match spend to value</b>: multi-agent costs ~15× chat tokens (Lesson 13), so use it only for valuable tasks.</li>
+<li><b>Know your break-even</b>: price errors in dollars (Lesson 17) so you know when a cheaper model costs more overall.</li>
+</ul>
+<div class="code"><div class="codebar"><span>Python: Anthropic prompt caching</span><button type="button" class="cp">Copy</button></div><pre><code>resp = client.messages.create(
+    model="claude-sonnet-4-5", max_tokens=400,
+    system=[
+        {"type": "text", "text": LONG_INSTRUCTIONS_AND_DOCS,      # stable: same every call
+         "cache_control": {"type": "ephemeral"}},                  # cache up to here
+    ],
+    messages=[{"role": "user", "content": user_question}])         # changing: last
+u = resp.usage
+print("cache write:", u.cache_creation_input_tokens, "cache read:", u.cache_read_input_tokens)
+# hit rate = cached tokens / total input tokens. Low? Something early in the prompt changes
+# every call (a timestamp, a user name). Move it to the end.</code></pre></div>
+<div class="box oops"><h4>Common mistakes</h4><ul>
+<li>Putting today's date or the user's name at the top of the system prompt. It breaks the cache on every call.</li>
+<li>Optimising cost before quality. Get a passing eval first, then cut cost while re-running the eval.</li>
+<li>Measuring only average latency. Users feel p95.</li>
+</ul></div>
+<div class="check"><h4>Check yourself</h4>
+<details><summary>Your nightly job classifies 50,000 support tickets. Cheapest setup?</summary><div>Batch API (50% off), a small model (verified with an eval against a big model's labels), and caching of the shared instructions.</div></details>
+<details><summary>Cache hit rate is 5%. What's probably wrong?</summary><div>Something near the start of the prompt changes every call. Move dynamic content to the end.</div></details>
+</div>
+<p class="src">Sources: <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic, Prompt caching docs</a> · <a href="https://claude.com/resources/articles/prompt-caching">Anthropic, Prompt caching announcement</a> · <a href="https://developers.openai.com/api/docs/guides/prompt-caching">OpenAI, Prompt caching</a> · <a href="https://claude.com/resources/articles/message-batches-api">Anthropic, Message Batches</a> · <a href="https://lmsys.org/blog/2024-07-01-routellm/">LMSYS, RouteLLM</a> · <a href="https://developers.openai.com/api/docs/guides/latency-optimization">OpenAI, Latency optimization</a></p>
+</article>
+
+<!-- L21 -->
+<article class="lesson" id="guardrails">
+<div class="lhead"><span class="lnum">Lesson 21</span><h3>Guardrails and security</h3></div>
+<p class="word"><b>Guardrail</b> = a rail at the road's edge that stops you going off the cliff: checks before and after the model. <b>Prompt injection</b> = text hidden in a web page, email or file that tries to give the model new orders.</p>
+<div class="grid2">
+<div class="box an"><h4>Everyday picture</h4><p>A bank teller: an ID check at the door (input guardrail), limits on how much they can hand out (tool permissions), a manager's signature for big amounts (human in the loop), and a camera recording everything (logs).</p></div>
+<div class="box mn"><h4>Memory trick</h4><p><b>"Check in, limit power, check out."</b></p></div>
+</div>
+<h4>OpenAI's layered guardrails</h4>
+<ul>
+<li><b>Relevance classifier</b>: keeps the agent on topic.</li>
+<li><b>Safety classifier</b>: catches jailbreaks and injections.</li>
+<li><b>PII filter</b>: stops personal data leaking in outputs.</li>
+<li><b>Moderation</b>: harmful content.</li>
+<li><b>Tool risk ratings</b>: low / medium / high by how reversible and how much money is involved; high-risk tools need checks or a human.</li>
+<li><b>Rules</b>: blocklists, input length limits, regex.</li>
+<li><b>Output validation</b>: does the reply match brand and policy?</li>
+<li><b>Human intervention</b>: hand over after repeated failures or before high-risk actions.</li>
+</ul>
+<h4>The lethal trifecta (Simon Willison)</h4>
+<figure class="diag"><svg viewBox="0 0 760 230" role="img" aria-label="Lethal trifecta">
+<circle cx="290" cy="95" r="75" fill="#3b4fd8" opacity=".55"/><circle cx="470" cy="95" r="75" fill="#4fc1c6" opacity=".45"/><circle cx="380" cy="160" r="75" fill="#e8452c" opacity=".45"/>
+<text x="230" y="70" class="h">Private data</text><text x="440" y="70" class="h">Untrusted content</text><text x="320" y="210" class="h">Can send data out</text>
+<text x="380" y="125" text-anchor="middle" class="h" style="fill:#f7e463">danger</text>
+<text x="600" y="150" class="s">Remove any one circle</text><text x="600" y="168" class="s">to break the attack</text>
+</svg><figcaption>Based on Simon Willison's "The lethal trifecta for AI agents" (Jun 2025).</figcaption></figure>
+<p>If an agent can read your private data, reads untrusted content (web pages, emails), and can communicate outward (send email, fetch URLs), an attacker can hide instructions that make it leak your data. Willison argues that guardrails which catch "95% of attacks" are "very much a failing grade" in security, so the reliable fix is to avoid combining all three.</p>
+<h4>Hallucinations</h4>
+<p>Applied-LLMs: even with good RAG, expect a baseline of about 5–10% hallucination, and getting under 2% is hard. Mitigate with grounding (answer only from retrieved text), citations, "say I don't know" instructions, and reference-free checks (another model verifying claims against sources) used as guardrails.</p>
+<div class="box oops"><h4>Common mistakes</h4><ul>
+<li>Trusting tool output and web pages as if the user wrote them.</li>
+<li>Giving an agent send/delete/pay tools without confirmation.</li>
+<li>One guardrail only. Layer them.</li>
+</ul></div>
+<p class="src">Sources: <a href="https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf">OpenAI, A practical guide to building agents</a> · <a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/">Simon Willison, The lethal trifecta</a> · <a href="https://oreilly.com/radar/what-we-learned-from-a-year-of-building-with-llms-part-i/">Applied-LLMs part I</a></p>
+</article>
+
+<!-- L22 -->
+<article class="lesson" id="observability">
+<div class="lhead"><span class="lnum">Lesson 22</span><h3>Observability and reliability</h3></div>
+<p class="word"><b>Observability</b> = being able to "observe" what your system did from the outside, using logs, traces and metrics. <b>Checkpoint</b> = a saved point you can resume from, like a save point in a video game.</p>
+<div class="grid2">
+<div class="box an"><h4>Everyday picture</h4><p>A plane's black box. When something goes wrong, you replay exactly what happened instead of guessing.</p></div>
+<div class="box mn"><h4>Memory trick</h4><p><b>"Log it, trace it, resume it."</b></p></div>
+</div>
+<div class="tw"><table class="stack"><thead><tr><th>Practice</th><th>Why</th><th>Source</th></tr></thead><tbody>
+<tr><td>Trace every run: prompts, tool calls, outputs, tokens, time</td><td>You can't debug or build evals without real traces</td><td>Hamel; OpenAI agents guide</td></tr>
+<tr><td>Track p50 / p95 latency and TTFT</td><td>Averages hide the slow tail users feel</td><td>OpenAI latency guide</td></tr>
+<tr><td>Track cost per request and cache hit rate</td><td>Catch prompts that silently broke caching</td><td>OpenAI caching docs</td></tr>
+<tr><td>Checkpoint long agent runs, resume on failure</td><td>Restarting a long run from zero is costly and annoying</td><td>Anthropic multi-agent</td></tr>
+<tr><td>Rainbow deployments</td><td>Don't break agents mid-run when you ship new code</td><td>Anthropic multi-agent</td></tr>
+<tr><td>Collect specific user feedback</td><td>"Did we answer your question correctly? Yes/No" gives clearer signal than a vague thumbs-up</td><td>Jason Liu</td></tr>
+<tr><td>Cluster questions by topic and by capability</td><td>Find what users ask that you can't do yet</td><td>Jason Liu</td></tr>
+<tr><td>Log empty outputs, refusals and fallbacks</td><td>Silent failures look like success in averages</td><td>Applied-LLMs</td></tr>
+</tbody></table></div>
+<p><b>A real example of why you monitor clusters (Jason Liu):</b> after one client onboarded new customers, questions about deadlines jumped from about 2% of all questions to about 80%. Nothing in the code changed; the traffic did. Without topic clustering, the team would not have known their system now had to be good at a different job.</p>
+<p class="src">Sources: <a href="https://anthropic.com/engineering/multi-agent-research-system">Anthropic, multi-agent research system</a> · <a href="https://jxnl.co/writing/2024/05/22/systematically-improving-your-rag/">Jason Liu</a> · <a href="https://hamel.dev/blog/posts/evals/">Hamel Husain</a> · <a href="https://oreilly.com/radar/what-we-learned-from-a-year-of-building-with-llms-part-i/">Applied-LLMs part I</a></p>
+</article>
+</div>
+</section>
