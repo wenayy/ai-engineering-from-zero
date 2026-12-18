@@ -1,0 +1,175 @@
+
+<section class="band alt" id="glossary">
+<div class="wrap">
+<div class="part"><span class="tag">Glossary</span><h2>Every term, in plain words, with a memory hook</h2></div>
+<div class="gl">
+<div><b>LLM</b><p>A model that predicts the next token of text, trained on huge amounts of writing.</p><em>Super autocomplete.</em></div>
+<div><b>Token</b><p>A piece of text (about 4 English characters). You pay per token.</p><em>Tokens are coins.</em></div>
+<div><b>Context window</b><p>The most tokens a model can see at once.</p><em>The size of the desk.</em></div>
+<div><b>Context rot</b><p>Accuracy drops as the context gets longer and noisier.</p><em>Messy desk, lost paper.</em></div>
+<div><b>System prompt</b><p>Standing instructions that apply to every reply.</p><em>The job description.</em></div>
+<div><b>Few-shot</b><p>Showing a few worked examples in the prompt.</p><em>Show, don't tell.</em></div>
+<div><b>Temperature</b><p>How random the model's word choice is. Low = steady, high = varied.</p><em>A spice knob.</em></div>
+<div><b>Hallucination</b><p>Confident text that isn't true.</p><em>Fluent is not factual.</em></div>
+<div><b>Embedding</b><p>A list of numbers that places text by meaning.</p><em>An address in meaning-town.</em></div>
+<div><b>Vector database</b><p>A store built to find nearest vectors fast.</p><em>A library shelved by topic.</em></div>
+<div><b>Cosine similarity</b><p>How close two vectors point in direction; 1 = same meaning.</p><em>Same direction, same idea.</em></div>
+<div><b>ANN / HNSW</b><p>Approximate nearest neighbour search; HNSW is a popular graph-based index.</p><em>Shortcut roads to neighbours.</em></div>
+<div><b>BM25</b><p>Keyword ranking that rewards rare, matching words.</p><em>Rare words rule.</em></div>
+<div><b>TF-IDF</b><p>Term frequency × inverse document frequency: common here, rare elsewhere = important.</p><em>Locally loud, globally rare.</em></div>
+<div><b>Hybrid search</b><p>Keyword search + vector search, merged.</p><em>Two nets catch more fish.</em></div>
+<div><b>RRF</b><p>Merging ranked lists by adding 1/(k + rank).</p><em>Rank votes, not raw scores.</em></div>
+<div><b>Chunk</b><p>A piece cut from a document for indexing.</p><em>One card, one idea.</em></div>
+<div><b>Contextual retrieval</b><p>Adding a short "where this came from" note to every chunk before indexing.</p><em>Label the page before filing.</em></div>
+<div><b>Reranker / cross-encoder</b><p>A model that reads question and chunk together to score relevance precisely.</p><em>Net wide, judge close.</em></div>
+<div><b>Recall@k</b><p>Share of questions where the right item is in the top k results.</p><em>Did we catch it?</em></div>
+<div><b>Precision</b><p>Share of returned items that were actually useful.</p><em>Was the catch clean?</em></div>
+<div><b>NDCG / MRR</b><p>Ranking scores that reward good results near the top.</p><em>Top spots count most.</em></div>
+<div><b>RAG</b><p>Retrieve relevant text, add it to the prompt, then generate.</p><em>Open-book exam.</em></div>
+<div><b>Fine-tuning</b><p>Further training a model on your examples to change its behaviour.</p><em>Coaching, not a cheat sheet.</em></div>
+<div><b>Tool / function calling</b><p>The model asks your code to run a function and reads the result.</p><em>Model asks, code acts.</em></div>
+<div><b>MCP</b><p>Model Context Protocol: a standard way to connect tools and data to AI apps.</p><em>USB-C for AI tools.</em></div>
+<div><b>Agent</b><p>A model in a loop choosing tools and steps until the job is done.</p><em>Act, observe, repeat.</em></div>
+<div><b>Workflow</b><p>Steps fixed in code around model calls.</p><em>Train on tracks.</em></div>
+<div><b>Orchestrator / subagent</b><p>A lead agent that plans and helpers that each do one part.</p><em>Editor and reporters.</em></div>
+<div><b>Context engineering</b><p>Choosing exactly what the model sees at each step.</p><em>Right tokens, right time.</em></div>
+<div><b>Compaction</b><p>Summarising a long conversation so work can continue.</p><em>Clear the desk, keep the notes.</em></div>
+<div><b>ACI</b><p>Agent-computer interface: tool design for models.</p><em>UX for the model.</em></div>
+<div><b>Eval</b><p>A test that scores your system's outputs.</p><em>A tasting spoon.</em></div>
+<div><b>Trace</b><p>Full record of one run: prompts, tool calls, outputs.</p><em>The black box.</em></div>
+<div><b>LLM-as-judge</b><p>A model grading outputs, checked against humans.</p><em>Judge the judge first.</em></div>
+<div><b>pass@k / pass^k</b><p>At least one of k tries works / all k tries work.</p><em>At-least-once vs every-time.</em></div>
+<div><b>Prompt caching</b><p>Reusing processing of an identical prompt start, cheaper and faster.</p><em>Prep the dal once.</em></div>
+<div><b>Batch API</b><p>Non-urgent requests processed later at about half price.</p><em>Night shift discount.</em></div>
+<div><b>Model routing</b><p>Sending each request to the cheapest model that can handle it.</p><em>Junior cook for chai.</em></div>
+<div><b>TTFT / p95</b><p>Time to first token / the time 95% of requests finish within.</p><em>Users feel the slow tail.</em></div>
+<div><b>Guardrail</b><p>A check before or after the model to block bad input or output.</p><em>The rail at the cliff edge.</em></div>
+<div><b>Prompt injection</b><p>Hidden instructions in content that try to hijack the model.</p><em>A forged note in the inbox.</em></div>
+<div><b>Lethal trifecta</b><p>Private data + untrusted content + outbound access = leak risk.</p><em>Break one leg of the stool.</em></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="reading">
+<div class="wrap">
+<div class="part"><span class="tag">Path</span><h2>Reading order: the originals, one week at a time</h2></div>
+<p class="mute">After this page, read the sources themselves in this order. Each builds on the one before.</p>
+<ol class="read">
+<li><b>Week 1, basics:</b> <a href="https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them">OpenAI on tokens</a>, then <a href="https://lilianweng.github.io/posts/2023-06-23-agent">Lilian Weng, LLM Powered Autonomous Agents</a>, then <a href="https://eugeneyan.com/writing/llm-patterns/">Eugene Yan, Patterns for LLM systems</a>.</li>
+<li><b>Week 1, practice:</b> <a href="https://oreilly.com/radar/what-we-learned-from-a-year-of-building-with-llms-part-i/">What We Learned from a Year of Building with LLMs, part I</a>.</li>
+<li><b>Week 2, search:</b> <a href="https://www.trychroma.com/research/evaluating-chunking">Chroma on chunking</a>, <a href="https://www.elastic.co/search-labs/blog/improving-information-retrieval-elastic-stack-hybrid">Elastic on hybrid search</a>, then <a href="https://anthropic.com/news/contextual-retrieval">Anthropic, Contextual Retrieval</a> and run the <a href="https://platform.claude.com/cookbook/capabilities-contextual-embeddings-guide">cookbook notebook</a>.</li>
+<li><b>Week 2, RAG in practice:</b> <a href="https://jxnl.co/writing/2024/05/22/systematically-improving-your-rag/">Jason Liu, Systematically improving your RAG</a>, <a href="https://www.perplexity.ai/hub/blog/introducing-the-perplexity-search-api">Perplexity Search API post</a>, <a href="https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy">OpenAI, Optimizing LLM accuracy</a>.</li>
+<li><b>Week 3, agents:</b> <a href="https://anthropic.com/engineering/building-effective-agents">Building effective agents</a>, <a href="https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf">OpenAI's practical guide</a>, <a href="https://huyenchip.com/2025/01/07/agents.html">Chip Huyen, Agents</a>.</li>
+<li><b>Week 3, advanced agents:</b> <a href="https://anthropic.com/engineering/writing-tools-for-agents">Writing tools for agents</a>, <a href="https://anthropic.com/engineering/effective-context-engineering-for-ai-agents">Context engineering</a>, <a href="https://anthropic.com/engineering/multi-agent-research-system">Multi-agent research system</a>, <a href="https://anthropic.com/engineering/effective-harnesses-for-long-running-agents">Long-running harnesses</a>, <a href="https://anthropic.com/engineering/code-execution-with-mcp">Code execution with MCP</a>, <a href="https://anthropic.com/engineering/advanced-tool-use">Advanced tool use</a>.</li>
+<li><b>Week 4, evals:</b> <a href="https://hamel.dev/blog/posts/evals/">Hamel, Your AI Product Needs Evals</a>, <a href="https://arxiv.org/abs/2404.12272">Shankar, Who Validates the Validators?</a>, <a href="https://anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a>, <a href="https://developers.openai.com/cookbook/examples/partners/eval_driven_system_design/receipt_inspection">OpenAI eval-driven design cookbook</a>.</li>
+<li><b>Week 4, production:</b> <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Prompt caching docs</a>, <a href="https://developers.openai.com/api/docs/guides/latency-optimization">OpenAI latency guide</a>, <a href="https://lmsys.org/blog/2024-07-01-routellm/">RouteLLM</a>, <a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/">The lethal trifecta</a>.</li>
+</ol>
+</div>
+</section>
+
+<section class="band alt" id="courses">
+<div class="wrap">
+<div class="part"><span class="tag">Courses</span><h2>Free courses the labs publish, and the order to take them</h2></div>
+<div class="cards">
+<div class="card"><h4>Claude Academy (Anthropic)</h4><p>Free courses with certificates: Claude 101, Building with the Claude API, Introduction to Model Context Protocol and MCP advanced topics, Claude Code in Action, Introduction to agent skills and subagents, AI Fluency. Start with the API course, then MCP.</p><p><a href="https://academy.claude.com/">academy.claude.com</a></p></div>
+<div class="card"><h4>anthropics/courses (GitHub notebooks)</h4><p>Hands-on Jupyter notebooks, in this order: API fundamentals → prompt engineering interactive tutorial → real world prompting → prompt evaluations → tool use. Great for practising Lessons 3, 11 and 16 to 18.</p><p><a href="https://github.com/anthropics/courses">github.com/anthropics/courses</a></p></div>
+<div class="card"><h4>Claude cookbooks</h4><p>Runnable recipes: contextual embeddings, RAG, tool use, agents, prompt caching, evals. Run the contextual embeddings guide to reproduce Lesson 8's numbers yourself.</p><p><a href="https://github.com/anthropics/claude-cookbooks">github.com/anthropics/claude-cookbooks</a></p></div>
+<div class="card"><h4>OpenAI cookbook</h4><p>Hundreds of examples; the most useful for you are the evals and agents topics, including eval-driven system design (receipts) and agent examples.</p><p><a href="https://developers.openai.com/cookbook">developers.openai.com/cookbook</a></p></div>
+<div class="card"><h4>OpenAI building agents track and evals</h4><p>A guided path through OpenAI's agent tools, and a collection of eval guides and examples.</p><p><a href="https://developers.openai.com/tracks/building-agents">Building agents track</a> · <a href="https://developers.openai.com/learn/evals">Evals resources</a></p></div>
+<div class="card"><h4>A 30-day plan for you</h4><p>Days 1–7: Claude Academy API course + prompt tutorial notebooks. Days 8–14: build hybrid RAG with contextual retrieval on your own notes. Days 15–21: add an agent with 3 tools via MCP. Days 22–30: write 30 eval cases, a judge, and a cost report. That project is your portfolio piece for AI engineer interviews.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="sources">
+<div class="wrap">
+<div class="part"><span class="tag">Sources</span><h2>Every source used, grouped</h2></div>
+<div class="grid2 srcs">
+<div><h4>Anthropic</h4><ul>
+<li><a href="https://anthropic.com/news/contextual-retrieval">Introducing Contextual Retrieval</a></li>
+<li><a href="https://anthropic.com/engineering/building-effective-agents">Building effective agents</a></li>
+<li><a href="https://anthropic.com/engineering/multi-agent-research-system">How we built our multi-agent research system</a></li>
+<li><a href="https://anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective context engineering for AI agents</a></li>
+<li><a href="https://anthropic.com/engineering/writing-tools-for-agents">Writing effective tools for agents</a></li>
+<li><a href="https://anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a></li>
+<li><a href="https://anthropic.com/engineering/code-execution-with-mcp">Code execution with MCP</a></li>
+<li><a href="https://anthropic.com/engineering/advanced-tool-use">Advanced tool use</a></li>
+<li><a href="https://anthropic.com/engineering/effective-harnesses-for-long-running-agents">Effective harnesses for long-running agents</a></li>
+<li><a href="https://anthropic.com/news/model-context-protocol">Introducing the Model Context Protocol</a></li>
+<li><a href="https://claude.com/resources/articles/prompt-caching">Prompt caching</a> · <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">docs</a></li>
+<li><a href="https://claude.com/resources/articles/message-batches-api">Message Batches API</a></li>
+<li><a href="https://platform.claude.com/cookbook/capabilities-contextual-embeddings-guide">Cookbook: contextual embeddings</a></li>
+</ul></div>
+<div><h4>OpenAI</h4><ul>
+<li><a href="https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf">A practical guide to building agents</a></li>
+<li><a href="https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy">Optimizing LLM accuracy</a></li>
+<li><a href="https://developers.openai.com/api/docs/guides/latency-optimization">Latency optimization</a></li>
+<li><a href="https://developers.openai.com/api/docs/guides/prompt-caching">Prompt caching</a></li>
+<li><a href="https://developers.openai.com/cookbook/examples/partners/eval_driven_system_design/receipt_inspection">Cookbook: eval-driven system design</a></li>
+<li><a href="https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them">What are tokens</a></li>
+</ul>
+<h4>Perplexity and search</h4><ul>
+<li><a href="https://www.perplexity.ai/hub/blog/introducing-the-perplexity-search-api">Perplexity, Introducing the Search API</a></li>
+<li><a href="https://www.elastic.co/search-labs/blog/improving-information-retrieval-elastic-stack-hybrid">Elastic, hybrid retrieval</a></li>
+<li><a href="https://www.trychroma.com/research/evaluating-chunking">Chroma, Evaluating chunking</a></li>
+<li><a href="https://lmsys.org/blog/2024-07-01-routellm/">LMSYS, RouteLLM</a></li>
+<li><a href="https://ar5iv.labs.arxiv.org/html/2307.03172">Lost in the Middle (paper)</a></li>
+</ul></div>
+<div><h4>Engineers</h4><ul>
+<li><a href="https://hamel.dev/blog/posts/evals/">Hamel Husain, Your AI Product Needs Evals</a></li>
+<li><a href="https://oreilly.com/radar/what-we-learned-from-a-year-of-building-with-llms-part-i/">Yan, Bischof, Frye, Husain, Liu, Shankar: A Year of Building with LLMs</a></li>
+<li><a href="https://eugeneyan.com/writing/llm-patterns/">Eugene Yan, Patterns for building LLM systems</a></li>
+<li><a href="https://jxnl.co/writing/2024/05/22/systematically-improving-your-rag/">Jason Liu, Systematically improving your RAG</a></li>
+<li><a href="https://lilianweng.github.io/posts/2023-06-23-agent">Lilian Weng, LLM Powered Autonomous Agents</a></li>
+<li><a href="https://huyenchip.com/2025/01/07/agents.html">Chip Huyen, Agents</a></li>
+<li><a href="https://arxiv.org/abs/2404.12272">Shreya Shankar et al., Who Validates the Validators?</a></li>
+<li><a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/">Simon Willison, The lethal trifecta</a></li>
+<li><a href="https://officechai.com/ai/claude-researcher-explains-how-agentic-search-performed-better-than-rag-for-code-generation/">Boris Cherny on agentic search</a></li>
+</ul></div>
+<div><h4>Courses</h4><ul>
+<li><a href="https://academy.claude.com/">Claude Academy</a></li>
+<li><a href="https://github.com/anthropics/courses">anthropics/courses</a></li>
+<li><a href="https://github.com/anthropics/claude-cookbooks">Claude cookbooks</a></li>
+<li><a href="https://developers.openai.com/cookbook">OpenAI cookbook</a></li>
+<li><a href="https://developers.openai.com/tracks/building-agents">OpenAI building agents track</a></li>
+<li><a href="https://developers.openai.com/learn/evals">OpenAI evals resources</a></li>
+</ul></div>
+</div>
+<p class="small mute" style="margin-top:18px">All diagrams on this page are drawn fresh to explain ideas; the original figures live in the linked posts. Numbers are quoted from the sources as published.</p>
+</div>
+</section>
+
+<footer class="band"><div class="wrap"><p class="mute small">AI engineering from zero, built for learning. Start again at <a href="#start">the top</a>.</p></div></footer>
+
+<script>
+{
+  document.querySelectorAll('.cp').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var code = btn.closest('.code').querySelector('code').innerText;
+      var done = function (t) { btn.textContent = t; setTimeout(function () { btn.textContent = 'Copy'; }, 1500); };
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(code).then(function () { done('Copied'); }).catch(function () { done('Select and copy'); });
+      } else { done('Select and copy'); }
+    });
+  });
+
+  var ids = ['c_calls', 'c_prefix', 'c_dyn', 'c_hit', 'c_price'];
+  var money = function (x) { return '$' + (x >= 100 ? Math.round(x).toLocaleString() : x.toFixed(2)); };
+  var calc = function () {
+    var v = ids.map(function (i) { var n = parseFloat(document.getElementById(i).value); return isNaN(n) || n < 0 ? 0 : n; });
+    var calls = v[0], P = v[1], D = v[2], h = Math.min(v[3], 100) / 100, price = v[4] / 1e6;
+    var plain = calls * (P + D) * price;
+    var cached = calls * ((1 - h) * P * 1.25 + h * P * 0.1 + D) * price;
+    document.getElementById('o_plain').textContent = money(plain);
+    document.getElementById('o_cache').textContent = money(cached);
+    var save = plain - cached;
+    document.getElementById('o_save').textContent = money(save) + ' · ' + money(save * 30);
+  };
+  ids.forEach(function (i) { document.getElementById(i).addEventListener('input', calc); });
+  calc();
+
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
