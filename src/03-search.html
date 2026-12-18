@@ -1,0 +1,347 @@
+
+<section class="band" id="search">
+<div class="wrap">
+<div class="part"><span class="tag">Part 2</span><h2>Search and RAG: giving the model the right pages</h2></div>
+<p class="mute">RAG = Retrieval-Augmented Generation. "Retrieval": fetch. "Augmented": added to. "Generation": the model's writing. So RAG means: <b>fetch the right text first, add it to the prompt, then let the model write.</b> This part builds it piece by piece, ending with the Anthropic Contextual Retrieval post you remembered.</p>
+
+<!-- L4 -->
+<article class="lesson" id="embeddings">
+<div class="lhead"><span class="lnum">Lesson 4</span><h3>Embeddings and vector search (search by meaning)</h3></div>
+<p class="word"><b>Embedding</b> = text "embedded" (placed) as a point in space, written as a list of numbers. <b>Vector</b> = that list of numbers, like map coordinates. <b>Vector search</b> = find the points closest to your question's point.</p>
+<p>An embedding model reads a piece of text and outputs, say, 1,024 numbers. Texts with similar <em>meaning</em> get similar numbers, even with different words. "How do I get my money back?" lands near "Refund policy", although they share no word. To search, you embed every chunk once and store the vectors. At question time you embed the question and find the nearest chunks.</p>
+<div class="grid2">
+<div class="box an"><h4>Everyday picture</h4><p>A library where books are shelved by <b>topic</b>, not by title. Cricket books sit near sports books, far from cooking. To find something, walk to the spot for your topic and grab what's nearby. You don't need the exact title.</p></div>
+<div class="box mn"><h4>Memory trick</h4><p><b>"Same meaning, same neighbourhood."</b> Embeddings give each text an address; similar meanings live on the same street.</p></div>
+</div>
+<figure class="diag"><svg viewBox="0 0 760 260" role="img" aria-label="Embedding space">
+<rect x="10" y="10" width="740" height="240" rx="14" fill="#18265a"/>
+<text x="30" y="36" class="h">Meaning space (squashed to 2D)</text>
+<circle cx="150" cy="120" r="70" fill="#0f3a4a"/><text x="150" y="70" text-anchor="middle" class="s">money back</text>
+<circle cx="120" cy="115" r="7" fill="#4fc1c6"/><text x="132" y="112" class="s">"Refund policy"</text>
+<circle cx="160" cy="150" r="7" fill="#4fc1c6"/><text x="172" y="154" class="s">"Return an item"</text>
+<circle cx="190" cy="105" r="9" fill="#f7e463"/><text x="202" y="100" class="h" style="fill:#f7e463">question</text>
+<circle cx="470" cy="110" r="60" fill="#1b2a78"/><text x="470" y="65" text-anchor="middle" class="s">delivery</text>
+<circle cx="450" cy="120" r="7" fill="#3b4fd8"/><text x="462" y="124" class="s">"Shipping times"</text>
+<circle cx="620" cy="190" r="45" fill="#3e1d2a"/><text x="620" y="160" text-anchor="middle" class="s">jobs</text>
+<circle cx="610" cy="198" r="7" fill="#e8452c"/><text x="560" y="222" class="s">"We're hiring"</text>
+<path d="M190 105 L128 115" stroke="#f7e463" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="30" y="236" class="s">nearest = smallest angle between vectors (cosine similarity close to 1)</text>
+</svg><figcaption>The question sits near "Refund policy" even with no shared words. That is the power of meaning search.</figcaption></figure>
+<div class="box how"><h4>Step by step</h4><ol>
+<li><b>Chunk</b> documents into pieces (Lesson 7).</li>
+<li><b>Embed</b> each chunk with an embedding model; store vector + text + metadata (source, date) in a vector database.</li>
+<li><b>At query time</b>, embed the question with the same model.</li>
+<li><b>Find nearest</b> vectors by cosine similarity. With millions of vectors you use approximate nearest neighbour (ANN) indexes such as HNSW, FAISS or ScaNN: they trade a tiny bit of accuracy for huge speed.</li>
+<li><b>Return top-k</b> chunks to put in the prompt.</li>
+</ol></div>
+<div class="code"><div class="codebar"><span>Python: cosine search from scratch</span><button type="button" class="cp">Copy</button></div><pre><code>import numpy as np
+
+def cosine_top_k(query_vec, chunk_vecs, k=5):
+    q = query_vec / np.linalg.norm(query_vec)
+    m = chunk_vecs / np.linalg.norm(chunk_vecs, axis=1, keepdims=True)
+    scores = m @ q                      # one number per chunk, 1.0 = same direction
+    best = np.argsort(-scores)[:k]
+    return list(zip(best, scores[best]))
+
+# chunk_vecs = embed(all_chunks)  -> shape (n_chunks, dim), computed once
+# query_vec  = embed(question)    -> shape (dim,), same model!</code></pre></div>
+<div class="box oops"><h4>Common mistakes</h4><ul>
+<li>Thinking embeddings solve search. Perplexity's CEO Aravind Srinivas, quoted by the applied-LLMs authors: "Vector embeddings do not magically solve search." They miss exact names, codes and IDs.</li>
+<li>Using different embedding models for chunks and questions. The coordinates won't match.</li>
+<li>No metadata filters. A question about "this year's policy" needs a date filter, not just similarity (Jason Liu).</li>
+</ul></div>
+<div class="check"><h4>Check yourself</h4>
+<details><summary>A user searches "error TS-999". Why might vector search fail?</summary><div>"TS-999" is an exact code with little meaning. Embeddings capture topic ("errors"), so they may return any error doc. Keyword search (next lesson) catches the exact string.</div></details>
+</div>
+<p class="src">Sources: <a href="https://lilianweng.github.io/posts/2023-06-23-agent">Lilian Weng (ANN: HNSW, FAISS, ScaNN)</a> · <a href="https://oreilly.com/radar/what-we-learned-from-a-year-of-building-with-llms-part-i/">Applied-LLMs part I</a> · <a href="https://jxnl.co/writing/2024/05/22/systematically-improving-your-rag/">Jason Liu, Systematically improving your RAG</a></p>
+</article>
+
+<!-- L5 -->
+<article class="lesson" id="bm25">
+<div class="lhead"><span class="lnum">Lesson 5</span><h3>BM25: old-school keyword search that still wins</h3></div>
+<p class="word"><b>BM25</b> = "Best Match 25", the 25th version of a ranking formula. <b>Lexical</b> search = search by the words themselves ("lexicon" means vocabulary).</p>
+<p>BM25 scores a chunk higher when it contains your query words, especially <b>rare</b> words. It is built from TF-IDF plus two fixes:</p>
+<ul>
+<li><b>TF (term frequency)</b>: the word appears often in this chunk → more relevant.</li>
+<li><b>IDF (inverse document frequency)</b>: the word is rare across all chunks → more important. "the" is everywhere (worthless); "TS-999" is rare (gold).</li>
+<li><b>Saturation</b>: the 10th repeat of a word adds little. Stops keyword stuffing.</li>
+<li><b>Length normalisation</b>: a long chunk isn't rewarded just for having more words.</li>
+</ul>
+<div class="grid2">
+<div class="box an"><h4>Everyday picture</h4><p>The <b>index at the back of a textbook</b>. Looking up "photosynthesis" takes you straight to page 112. It doesn't understand meaning, but for exact terms it is faster and more precise than flipping by topic.</p></div>
+<div class="box mn"><h4>Memory trick</h4><p><b>"Rare words rule."</b> BM25 bets on the rare, exact words in your question.</p></div>
+</div>
+<h4>The numbers: keyword search is not dead</h4>
+<div class="nums">
+<div class="num"><b>≈ same</b><span>Jason Liu: on essays, full-text search ≈ embeddings recall, but about 10× faster</span></div>
+<div class="num"><b>55% vs 65%</b><span>On a GitHub issues set: full-text ≈55% recall, embeddings ≈65%. Data decides, so measure.</span></div>
+<div class="num"><b>Both</b><span>Eugene Yan: BM25 (OpenSearch) + e5-small-v2 embeddings beat either alone</span></div>
+</div>
+<div class="code"><div class="codebar"><span>Python: BM25 in a few lines</span><button type="button" class="cp">Copy</button></div><pre><code>import math
+from collections import Counter
+
+def bm25_scores(query, docs, k1=1.5, b=0.75):
+    toks = [d.lower().split() for d in docs]
+    N, avgdl = len(docs), sum(map(len, toks)) / len(docs)
+    df = Counter(w for t in toks for w in set(t))           # how many docs contain w
+    scores = []
+    for t in toks:
+        tf, s = Counter(t), 0.0
+        for w in query.lower().split():
+            if w not in tf: continue
+            idf = math.log(1 + (N - df[w] + 0.5) / (df[w] + 0.5))   # rare -> big
+            s += idf * tf[w] * (k1 + 1) / (tf[w] + k1 * (1 - b + b * len(t) / avgdl))
+        scores.append(s)
+    return scores   # in production use Elasticsearch/OpenSearch or the rank_bm25 package</code></pre></div>
+<div class="box oops"><h4>Common mistakes</h4><ul>
+<li>Dropping keyword search when adding embeddings. You lose exact matches on product codes, names and error IDs.</li>
+<li>Not tokenizing well for your language. "refunds" and "refund" are different words to plain BM25 unless you stem them.</li>
+</ul></div>
+<div class="check"><h4>Check yourself</h4>
+<details><summary>Why does "the" contribute almost nothing to a BM25 score?</summary><div>It appears in nearly every document, so its IDF (rarity weight) is near zero.</div></details>
+</div>
+<p class="src">Sources: <a href="https://anthropic.com/news/contextual-retrieval">Anthropic, Contextual Retrieval (BM25 explanation)</a> · <a href="https://jxnl.co/writing/2024/05/22/systematically-improving-your-rag/">Jason Liu</a> · <a href="https://eugeneyan.com/writing/llm-patterns/">Eugene Yan, Patterns for LLM systems</a></p>
+</article>
+
+<!-- L6 -->
+<article class="lesson" id="hybrid">
+<div class="lhead"><span class="lnum">Lesson 6</span><h3>Hybrid search and RRF: use both, then merge</h3></div>
+<p class="word"><b>Hybrid</b> = a mix of two kinds, like a hybrid car (petrol + electric). <b>RRF</b> = Reciprocal Rank Fusion: "fuse" two ranked lists using "reciprocal" (1 divided by) the rank.</p>
+<p>Run BM25 and vector search side by side, then merge the two ranked lists. The simplest strong merge is RRF: each chunk gets <code>1 / (k + rank)</code> from each list, and you add them up. A chunk ranked high in either list rises; a chunk ranked high in both wins. You don't need to compare raw scores, which live on different scales.</p>
+<div class="grid2">
+<div class="box an"><h4>Everyday picture</h4><p>Two friends recommend restaurants: one knows names and addresses exactly, one knows "the kind of food you like". You trust a place both mention, and you still consider a place one friend ranks first.</p></div>
+<div class="box mn"><h4>Memory trick</h4><p><b>"Two nets catch more fish."</b> Keyword net for exact words, meaning net for ideas, RRF pours both into one bucket.</p></div>
+</div>
+<figure class="diag"><svg viewBox="0 0 760 230" role="img" aria-label="RRF fusion">
+<defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b3bce3"/></marker></defs>
+<rect x="10" y="10" width="200" height="100" rx="12" fill="#1b2a78"/><text x="25" y="34" class="h">BM25 list</text><text x="25" y="56" class="s">1. Doc C</text><text x="25" y="74" class="s">2. Doc A</text><text x="25" y="92" class="s">3. Doc D</text>
+<rect x="10" y="120" width="200" height="100" rx="12" fill="#0f3a4a"/><text x="25" y="144" class="h">Vector list</text><text x="25" y="166" class="s">1. Doc A</text><text x="25" y="184" class="s">2. Doc B</text><text x="25" y="202" class="s">3. Doc C</text>
+<path d="M212 60 L290 105" stroke="#b3bce3" stroke-width="2" marker-end="url(#a6)"/><path d="M212 170 L290 125" stroke="#b3bce3" stroke-width="2" marker-end="url(#a6)"/>
+<rect x="295" y="60" width="200" height="110" rx="12" fill="#3b4fd8"/><text x="310" y="86" class="h">RRF, k = 60</text><text x="310" y="108" class="s" style="fill:#dfe4ff">A: 1/62 + 1/61 = .0328</text><text x="310" y="126" class="s" style="fill:#dfe4ff">C: 1/61 + 1/63 = .0323</text><text x="310" y="144" class="s" style="fill:#dfe4ff">B: 1/62 = .0161</text>
+<path d="M497 115 L560 115" stroke="#b3bce3" stroke-width="2" marker-end="url(#a6)"/>
+<rect x="565" y="50" width="185" height="130" rx="12" fill="#3a3a25"/><text x="580" y="76" class="h" style="fill:#f7e463">Final</text><text x="580" y="100" class="s">1. Doc A (in both)</text><text x="580" y="120" class="s">2. Doc C (in both)</text><text x="580" y="140" class="s">3. Doc B</text><text x="580" y="160" class="s">4. Doc D</text>
+</svg><figcaption>Docs found by both methods float to the top. No score tuning needed.</figcaption></figure>
+<h4>Measured difference</h4>
+<div class="tw"><table class="stack"><thead><tr><th>Method (Elastic's tests)</th><th>Change in NDCG@10</th><th>Needs</th></tr></thead><tbody>
+<tr><td>RRF hybrid vs BM25 alone</td><td><b>+18%</b> on average</td><td>No tuning</td></tr>
+<tr><td>RRF hybrid vs their learned sparse model (ELSER)</td><td>+1.4%</td><td>No tuning</td></tr>
+<tr><td>Tuned linear combination vs BM25</td><td>up to <b>+24%</b></td><td>About 40 labelled queries to tune weights</td></tr>
+</tbody></table></div>
+<p class="small mute">NDCG@10 = "Normalised Discounted Cumulative Gain at 10": a 0 to 1 score of how good the top 10 results are, giving more credit to good results near the top. Elastic's default k is 60; in their grid, k = 20 scored best.</p>
+<p><b>At web scale:</b> Perplexity, serving about 200 million daily queries over 200B+ URLs, says: "We do not force a choice between lexical and semantic retrieval." They retrieve broadly with both, then rank in stages.</p>
+<div class="code"><div class="codebar"><span>Python: reciprocal rank fusion</span><button type="button" class="cp">Copy</button></div><pre><code>def rrf(ranked_lists, k=60, weights=None):
+    weights = weights or [1.0] * len(ranked_lists)
+    scores = {}
+    for w, lst in zip(weights, ranked_lists):
+        for rank, doc_id in enumerate(lst, start=1):
+            scores[doc_id] = scores.get(doc_id, 0) + w / (k + rank)
+    return sorted(scores, key=scores.get, reverse=True)
+
+final = rrf([bm25_ids, vector_ids], weights=[0.2, 0.8])  # Claude cookbook used 80/20 semantic/BM25</code></pre></div>
+<div class="box oops"><h4>Common mistakes</h4><ul>
+<li>Adding raw BM25 scores to cosine scores. They're on different scales; normalise or use ranks (RRF).</li>
+<li>Keeping keyword and vector indexes in different systems that drift apart. Jason Liu advises "a single database system to avoid synchronization issues" after seeing a client's separate indices fall out of sync.</li>
+</ul></div>
+<div class="check"><h4>Check yourself</h4>
+<details><summary>Why is RRF a good first choice over a weighted score?</summary><div>It works on ranks, so it needs no tuning or labelled data, and Elastic measured +18% NDCG@10 over BM25 with it. Tune weights later once you have ~40 labelled queries.</div></details>
+</div>
+<p class="src">Sources: <a href="https://www.elastic.co/search-labs/blog/improving-information-retrieval-elastic-stack-hybrid">Elastic, Improving retrieval with hybrid search</a> · <a href="https://www.perplexity.ai/hub/blog/introducing-the-perplexity-search-api">Perplexity, Search API</a> · <a href="https://eugeneyan.com/writing/llm-patterns/">Eugene Yan</a></p>
+</article>
+
+<!-- L7 -->
+<article class="lesson" id="chunking">
+<div class="lhead"><span class="lnum">Lesson 7</span><h3>Chunking: how you cut documents matters</h3></div>
+<p class="word"><b>Chunk</b> = a piece cut from a bigger thing, like a chunk of bread. <b>Overlap</b> = chunks that share some text at their edges so a sentence isn't cut in half.</p>
+<p>Embeddings work best on small, focused pieces, and prompts have limited room, so long documents are cut into chunks. Too big: the chunk mixes many topics and its embedding gets blurry, and you waste tokens. Too small: the chunk loses context ("it grew 3%": what grew?).</p>
+<div class="grid2">
+<div class="box an"><h4>Everyday picture</h4><p>Cutting a textbook into flashcards. One card per idea is perfect. One card per chapter is useless for quick lookup. One card per sentence loses the meaning.</p></div>
+<div class="box mn"><h4>Memory trick</h4><p><b>"One card, one idea."</b> Aim for chunks that answer one question on their own.</p></div>
+</div>
+<h4>Chroma's measured comparison</h4>
+<p>Chroma measured chunkers by <b>token-level recall</b> (did the chunks returned contain the tokens of the true answer?) and <b>precision / IoU</b> (how much of what you returned was useful). Findings:</p>
+<div class="tw"><table class="stack"><thead><tr><th>Chunker</th><th>Result</th></tr></thead><tbody>
+<tr><td>OpenAI Assistants default: 800 tokens, 400 overlap</td><td>Below average: big chunks waste tokens (poor precision and IoU)</td></tr>
+<tr><td>RecursiveCharacterTextSplitter, 200 tokens, no overlap</td><td>Consistently good across metrics: a strong, cheap default</td></tr>
+<tr><td>LLMSemanticChunker (an LLM picks the cut points)</td><td>Highest recall, <b>91.9%</b></td></tr>
+<tr><td>ClusterSemanticChunker, 200 tokens</td><td>Best precision and IoU</td></tr>
+<tr><td>Spread between strategies</td><td>Up to <b>9% recall</b> difference from chunking alone</td></tr>
+</tbody></table></div>
+<div class="box how"><h4>A practical recipe</h4><ol>
+<li>Start with recursive splitting at ~200 to 400 tokens, respecting headings and paragraphs.</li>
+<li>Keep metadata with each chunk: document title, section heading, date, URL.</li>
+<li>Build a small eval (questions + which chunk holds the answer) and compare 2 or 3 chunk sizes. Don't guess.</li>
+<li>If chunks lose meaning on their own, add context to each one (next lesson).</li>
+</ol></div>
+<div class="box oops"><h4>Common mistakes</h4><ul>
+<li>Copying the 800/400 default without testing.</li>
+<li>Splitting tables and code blocks in half. Split on structure, not raw character counts.</li>
+</ul></div>
+<div class="check"><h4>Check yourself</h4>
+<details><summary>Your chunks are 2,000 tokens and answers are good but cost is high. What do you try?</summary><div>Smaller chunks (200 to 400 tokens) so you send fewer wasted tokens, then check recall on your eval set.</div></details>
+</div>
+<p class="src">Source: <a href="https://www.trychroma.com/research/evaluating-chunking">Chroma, Evaluating chunking strategies for retrieval</a> (their charts show each chunker's scores)</p>
+</article>
+
+<!-- L8 -->
+<article class="lesson feature" id="contextual">
+<div class="lhead"><span class="lnum">Lesson 8 · featured</span><h3>Contextual Retrieval: the Anthropic post you remembered</h3></div>
+<p class="word"><b>Contextual</b> = with its surrounding situation. <b>Contextual Retrieval</b> = before indexing, write a short note that tells each chunk where it came from, so search understands it.</p>
+<p><b>The problem.</b> Chunking throws away context. Anthropic's example: a chunk says "The company's revenue grew by 3% over the previous quarter." Which company? Which quarter? Neither embeddings nor BM25 can match it to the question "What was ACME's Q2 2023 revenue growth?"</p>
+<p><b>The fix.</b> For every chunk, ask a small cheap model (they used Claude 3 Haiku) to write 50 to 100 tokens of context, using the whole document. Prepend it to the chunk, then embed it <em>and</em> index it in BM25. The chunk now reads: "This chunk is from ACME Corp's SEC filing on Q2 2023 performance; the previous quarter's revenue was $314 million. The company's revenue grew by 3%..."</p>
+<div class="grid2">
+<div class="box an"><h4>Everyday picture</h4><p>Photocopying one page from a book loses the cover. Contextual Retrieval writes a sticky note on every copied page: "From ACME's Q2 2023 report, revenue section." Now anyone finding the page knows what it's about.</p></div>
+<div class="box mn"><h4>Memory trick</h4><p><b>"Label the page before you file it."</b></p></div>
+</div>
+<figure class="diag"><svg viewBox="0 0 760 250" role="img" aria-label="Contextual retrieval pipeline">
+<defs><marker id="a8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b3bce3"/></marker></defs>
+<rect x="10" y="20" width="150" height="90" rx="12" fill="#18265a"/><text x="85" y="50" text-anchor="middle" class="h">Whole doc</text><text x="85" y="72" text-anchor="middle" class="s">+ one chunk</text><text x="85" y="92" text-anchor="middle" class="s">(cached)</text>
+<rect x="200" y="20" width="150" height="90" rx="12" fill="#3b4fd8"/><text x="275" y="55" text-anchor="middle" class="h">Small LLM</text><text x="275" y="78" text-anchor="middle" class="s" style="fill:#dfe4ff">writes 50–100</text><text x="275" y="94" text-anchor="middle" class="s" style="fill:#dfe4ff">tokens of context</text>
+<rect x="390" y="20" width="170" height="90" rx="12" fill="#3a3a25"/><text x="475" y="50" text-anchor="middle" class="h" style="fill:#f7e463">Context + chunk</text><text x="475" y="74" text-anchor="middle" class="s">"From ACME Q2 2023</text><text x="475" y="90" text-anchor="middle" class="s">filing... grew 3%"</text>
+<rect x="600" y="10" width="150" height="50" rx="10" fill="#0f3a4a"/><text x="675" y="40" text-anchor="middle" class="h">Embeddings</text>
+<rect x="600" y="70" width="150" height="50" rx="10" fill="#1b2a78"/><text x="675" y="100" text-anchor="middle" class="h">BM25 index</text>
+<path d="M160 65 L197 65" stroke="#b3bce3" stroke-width="2" marker-end="url(#a8)"/><path d="M350 65 L387 65" stroke="#b3bce3" stroke-width="2" marker-end="url(#a8)"/>
+<path d="M560 55 L597 37" stroke="#b3bce3" stroke-width="2" marker-end="url(#a8)"/><path d="M560 75 L597 93" stroke="#b3bce3" stroke-width="2" marker-end="url(#a8)"/>
+<rect x="10" y="150" width="740" height="85" rx="12" fill="#121d47" stroke="#2b3b7c"/>
+<text x="30" y="176" class="h">At question time</text>
+<text x="30" y="200" class="s">question → BM25 + embeddings (both over contextualized chunks) → fuse → top 150 → reranker → best 20 → prompt</text>
+<text x="30" y="222" class="s">one-time indexing cost ≈ $1.02 per million document tokens, thanks to prompt caching of the document</text>
+</svg><figcaption>Based on <a href="https://anthropic.com/news/contextual-retrieval">Anthropic's Contextual Retrieval post</a>; see the post for their original diagrams.</figcaption></figure>
+<h4>Before vs after (their measured failure rate: how often the right chunk was missing from the top 20)</h4>
+<div class="ba">
+<div class="barow"><div><h4>Retrieval failure rate, lower is better</h4><p>Metric: 1 minus recall@20, averaged over many datasets (code, fiction, papers, science).</p></div>
+<div class="bars">
+<div class="bar"><span>Embeddings only</span><i class="o" style="width:100%">5.7%</i></div>
+<div class="bar"><span>+ context on chunks</span><i class="n" style="width:65%">3.7% (−35%)</i></div>
+<div class="bar"><span>+ contextual BM25</span><i class="n" style="width:51%">2.9% (−49%)</i></div>
+<div class="bar"><span>+ reranking</span><i class="n" style="width:33%">1.9% (−67%)</i></div>
+</div></div>
+</div>
+<p style="margin-top:10px"><b>Why each step helped:</b> context fixed the "which company?" blindness for embeddings; BM25 over context caught exact names and codes; the reranker then read each candidate carefully and kept the best (Lesson 9).</p>
+<h4>The actual prompt they published (shortened)</h4>
+<div class="code"><div class="codebar"><span>Context-generation prompt</span><button type="button" class="cp">Copy</button></div><pre><code>&lt;document&gt;
+{{WHOLE_DOCUMENT}}
+&lt;/document&gt;
+Here is the chunk we want to situate within the whole document
+&lt;chunk&gt;
+{{CHUNK_CONTENT}}
+&lt;/chunk&gt;
+Please give a short succinct context to situate this chunk within the overall
+document for the purposes of improving search retrieval of the chunk.
+Answer only with the succinct context and nothing else.</code></pre></div>
+<h4>Independent replication: Claude cookbook (9 codebases, 737 chunks, 248 queries)</h4>
+<div class="tw"><table class="stack"><thead><tr><th>Setup</th><th>Pass@5</th><th>Pass@10</th><th>Pass@20</th></tr></thead><tbody>
+<tr><td>Plain embeddings</td><td>80.92%</td><td>87.15%</td><td>90.06%</td></tr>
+<tr><td>Contextual embeddings</td><td>88.12%</td><td>92.34%</td><td>94.29%</td></tr>
+<tr><td>+ hybrid (80% semantic, 20% BM25)</td><td>88.86%</td><td>92.31%</td><td>95.23%</td></tr>
+<tr><td>+ rerank (Cohere, 10× candidates)</td><td><b>92.15%</b></td><td><b>95.26%</b></td><td><b>97.45%</b></td></tr>
+</tbody></table></div>
+<p class="small mute">Pass@k here = the share of questions where a correct chunk appears in the top k. At Pass@10 the miss rate fell from 12.85% to 4.74%. Reranking added about 100 to 200 ms. Prompt caching cut the contextualization cost from about $9.20 to about $2.85 (about 69%), with 61.83% of tokens read from cache.</p>
+<div class="nums">
+<div class="num"><b>$1.02</b><span>per million document tokens to add context (with caching)</span></div>
+<div class="num"><b>Top 20</b><span>sending 20 chunks beat 10 and 5 in their tests</span></div>
+<div class="num"><b>&lt; 200k</b><span>tokens (~500 pages) of knowledge? Skip RAG: put it all in the prompt with caching</span></div>
+</div>
+<div class="box oops"><h4>What did NOT work (also from the post)</h4><ul>
+<li>Adding one generic document summary to every chunk: very little gain. The context must be specific to each chunk.</li>
+<li>HyDE (embedding a made-up answer) and summary-based indexing performed poorly in their tests.</li>
+<li>Forgetting caching: without it, sending the whole document for every chunk is expensive.</li>
+</ul></div>
+<div class="code"><div class="codebar"><span>Python: contextualize chunks with caching</span><button type="button" class="cp">Copy</button></div><pre><code>import anthropic
+client = anthropic.Anthropic()
+
+def add_context(doc: str, chunk: str) -> str:
+    resp = client.messages.create(
+        model="claude-haiku-4-5",      # use a small, cheap current model
+        max_tokens=150,
+        system=[{"type": "text", "text": f"&lt;document&gt;{doc}&lt;/document&gt;",
+                 "cache_control": {"type": "ephemeral"}}],   # same doc reused for every chunk
+        messages=[{"role": "user", "content":
+            f"&lt;chunk&gt;{chunk}&lt;/chunk&gt;\nGive a short succinct context to situate this chunk "
+            "within the document to improve search retrieval. Answer only with the context."}])
+    return resp.content[0].text + "\n\n" + chunk   # index THIS in both BM25 and embeddings</code></pre></div>
+<div class="check"><h4>Check yourself</h4>
+<details><summary>Why index the context in BM25 too, not only in embeddings?</summary><div>The context adds exact words like the company name and quarter. BM25 can then match exact terms from the question. The post shows this extra step took failures from 3.7% to 2.9%.</div></details>
+<details><summary>Your whole knowledge base is 120 pages. Should you build Contextual Retrieval?</summary><div>Probably not yet. Under ~200k tokens (~500 pages), Anthropic suggests putting everything in the prompt and using prompt caching.</div></details>
+</div>
+<p class="src">Sources: <a href="https://anthropic.com/news/contextual-retrieval">Anthropic, Introducing Contextual Retrieval (Sep 2024)</a> · <a href="https://platform.claude.com/cookbook/capabilities-contextual-embeddings-guide">Claude cookbook, contextual embeddings guide</a></p>
+</article>
+
+<!-- L9 -->
+<article class="lesson" id="rerank">
+<div class="lhead"><span class="lnum">Lesson 9</span><h3>Reranking: a careful second reader</h3></div>
+<p class="word"><b>Rerank</b> = "rank again". <b>Bi-encoder</b> = encodes question and chunk separately ("bi" = two). <b>Cross-encoder</b> = reads question and chunk together, "crossing" them.</p>
+<p>Embedding search is fast because chunk vectors are made in advance, without seeing the question. That speed costs accuracy. A <b>reranker</b> is a cross-encoder: it reads the question and each candidate chunk side by side and gives a precise relevance score. It's too slow for millions of chunks, but perfect for re-scoring the top 100 to 150.</p>
+<div class="grid2">
+<div class="box an"><h4>Everyday picture</h4><p>Hiring: a quick resume filter cuts 1,000 applicants to 150 (fast, rough). Then a real interviewer talks to each of the 150 and picks the best 20 (slow, precise). Search first, rerank second.</p></div>
+<div class="box mn"><h4>Memory trick</h4><p><b>"Net wide, judge close."</b> Cast a wide net cheaply, then judge closely.</p></div>
+</div>
+<div class="nums">
+<div class="num"><b>150 → 20</b><span>Anthropic: retrieve 150, rerank, keep 20</span></div>
+<div class="num"><b>2.9 → 1.9%</b><span>reranking cut failures a further third</span></div>
+<div class="num"><b>+100–200 ms</b><span>added latency in the cookbook</span></div>
+</div>
+<p><b>At scale (Perplexity):</b> "comprehensiveness first", then progressive ranking: fast lexical and embedding scorers prune a huge candidate set, and costly cross-encoder rerankers only see the survivors. They also rank "self-contained spans" of documents rather than whole pages because "each token of context is precious."</p>
+<div class="code"><div class="codebar"><span>Python: two-stage retrieval</span><button type="button" class="cp">Copy</button></div><pre><code>def retrieve(question, k_wide=150, k_final=20):
+    candidates = rrf([bm25_search(question, k_wide), vector_search(question, k_wide)])[:k_wide]
+    scored = reranker.score(question, [chunk_text[c] for c in candidates])  # cross-encoder
+    ranked = sorted(zip(candidates, scored), key=lambda x: -x[1])
+    return [c for c, _ in ranked[:k_final]]</code></pre></div>
+<div class="box oops"><h4>Common mistakes</h4><ul>
+<li>Reranking only 10 candidates: the reranker can't rescue what search never found. Give it a wide pool.</li>
+<li>Ignoring the latency cost in a voice or chat product where every 100 ms is felt.</li>
+</ul></div>
+<p class="src">Sources: <a href="https://anthropic.com/news/contextual-retrieval">Anthropic, Contextual Retrieval</a> · <a href="https://www.perplexity.ai/hub/blog/introducing-the-perplexity-search-api">Perplexity, Search API</a> · <a href="https://platform.claude.com/cookbook/capabilities-contextual-embeddings-guide">Claude cookbook</a></p>
+</article>
+
+<!-- L10 -->
+<article class="lesson" id="rag">
+<div class="lhead"><span class="lnum">Lesson 10</span><h3>RAG end to end, and when not to use it</h3></div>
+<p>Put the pieces together and you get a production RAG pipeline. The quality of the answer can never beat the quality of what you retrieved, so most RAG work is retrieval work.</p>
+<figure class="diag"><svg viewBox="0 0 760 200" role="img" aria-label="RAG pipeline">
+<defs><marker id="a10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b3bce3"/></marker></defs>
+<text x="10" y="24" class="h" style="fill:#4fc1c6">Offline (once)</text>
+<rect x="10" y="34" width="120" height="44" rx="10" fill="#18265a"/><text x="70" y="61" text-anchor="middle" class="s">Load docs</text>
+<rect x="160" y="34" width="120" height="44" rx="10" fill="#18265a"/><text x="220" y="61" text-anchor="middle" class="s">Chunk + context</text>
+<rect x="310" y="34" width="140" height="44" rx="10" fill="#18265a"/><text x="380" y="61" text-anchor="middle" class="s">Embed + BM25 index</text>
+<path d="M130 56 L157 56" stroke="#b3bce3" stroke-width="2" marker-end="url(#a10)"/><path d="M280 56 L307 56" stroke="#b3bce3" stroke-width="2" marker-end="url(#a10)"/>
+<text x="10" y="118" class="h" style="fill:#f7e463">Online (each question)</text>
+<rect x="10" y="128" width="110" height="44" rx="10" fill="#1b2a78"/><text x="65" y="155" text-anchor="middle" class="s">Rewrite query</text>
+<rect x="140" y="128" width="120" height="44" rx="10" fill="#1b2a78"/><text x="200" y="155" text-anchor="middle" class="s">Hybrid + filters</text>
+<rect x="280" y="128" width="100" height="44" rx="10" fill="#1b2a78"/><text x="330" y="155" text-anchor="middle" class="s">Rerank</text>
+<rect x="400" y="128" width="150" height="44" rx="10" fill="#3b4fd8"/><text x="475" y="155" text-anchor="middle" class="s" style="fill:#fff">Prompt + LLM</text>
+<rect x="570" y="128" width="180" height="44" rx="10" fill="#0f3a4a"/><text x="660" y="155" text-anchor="middle" class="s">Answer with citations</text>
+<path d="M120 150 L137 150" stroke="#b3bce3" stroke-width="2" marker-end="url(#a10)"/><path d="M260 150 L277 150" stroke="#b3bce3" stroke-width="2" marker-end="url(#a10)"/><path d="M380 150 L397 150" stroke="#b3bce3" stroke-width="2" marker-end="url(#a10)"/><path d="M550 150 L567 150" stroke="#b3bce3" stroke-width="2" marker-end="url(#a10)"/>
+<path d="M380 80 L210 125" stroke="#4fc1c6" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a10)"/>
+</svg><figcaption>Two halves: indexing happens once; retrieval and generation run on every question.</figcaption></figure>
+<h4>What good retrieval means (applied-LLMs)</h4>
+<ul>
+<li><b>Relevance</b>: are the right chunks ranked high? Measure with MRR or NDCG.</li>
+<li><b>Information density</b>: prefer concise, high-value chunks over chatty ones.</li>
+<li><b>Level of detail</b>: include the details needed, such as table schemas and column descriptions for text-to-SQL.</li>
+</ul>
+<h4>RAG or fine-tuning? Two different jobs</h4>
+<p>OpenAI's accuracy guide frames it as two levers. <b>Context optimization</b> fixes what the model <em>knows</em> (use RAG). <b>LLM optimization</b> fixes how it <em>acts</em> (format, tone, steps: use fine-tuning). Their Icelandic grammar example:</p>
+<div class="ba"><div class="barow"><div><h4>BLEU score (higher is better)</h4><p>Correcting Icelandic sentences. Note the last row: RAG made it worse because the task was about behaviour, not knowledge.</p></div>
+<div class="bars">
+<div class="bar"><span>Base prompt</span><i class="o" style="width:62%">62</i></div>
+<div class="bar"><span>+ few-shot</span><i class="n" style="width:70%">70</i></div>
+<div class="bar"><span>Fine-tuned 3.5</span><i class="n" style="width:78%">78</i></div>
+<div class="bar"><span>Fine-tuned GPT-4</span><i class="n" style="width:87%">87</i></div>
+<div class="bar"><span>FT + RAG</span><i class="o" style="width:83%">83 (worse)</i></div>
+</div></div></div>
+<p style="margin-top:10px">The applied-LLMs authors agree: for adding <em>knowledge</em>, RAG usually beats fine-tuning, and it's cheaper to keep fresh. And long context windows won't kill RAG, because you still need to choose what goes in (cost, latency, lost-in-the-middle).</p>
+<h4>The newer shift: agentic search</h4>
+<p>Boris Cherny, who built Claude Code, said early versions used a standard RAG setup with a vector index, and that letting the model search the code itself with tools like grep and glob "outperformed everything else by a lot" in their internal testing. Indexes drift out of date and raise security questions; agentic search costs more tokens and time. Anthropic's context-engineering post calls this "just in time" retrieval: keep light references (file paths, links) and load content only when needed. Today's practice is often both: a small upfront context plus tools to search on demand.</p>
+<div class="box oops"><h4>Common mistakes</h4><ul>
+<li>Building RAG when the knowledge fits in the prompt (under ~200k tokens). Try caching first.</li>
+<li>Only judging the final answer. Measure retrieval separately (recall@k), or you can't tell which half broke.</li>
+<li>No "I don't know" path. If retrieval returns nothing good, the model should say so, not guess.</li>
+</ul></div>
+<div class="check"><h4>Check yourself</h4>
+<details><summary>Your bot answers in the wrong tone but with correct facts. RAG or fine-tuning?</summary><div>Tone is behaviour, so try prompting and examples first, then fine-tuning. RAG adds knowledge, which isn't the problem.</div></details>
+<details><summary>What two numbers would you track for a RAG system?</summary><div>Retrieval recall@k (did we fetch the right chunk?) and answer correctness or faithfulness (did the model use it properly?).</div></details>
+</div>
+<p class="src">Sources: <a href="https://oreilly.com/radar/what-we-learned-from-a-year-of-building-with-llms-part-i/">Applied-LLMs part I</a> · <a href="https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy">OpenAI, Optimizing LLM accuracy</a> · <a href="https://officechai.com/ai/claude-researcher-explains-how-agentic-search-performed-better-than-rag-for-code-generation/">Boris Cherny on agentic search (OfficeChai)</a> · <a href="https://anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic, context engineering</a></p>
+</article>
+</div>
+</section>
