@@ -14,7 +14,7 @@ The whole guide is a single static page with no framework, no build step at runt
 | **Search and RAG** | Embeddings, BM25, hybrid search with Reciprocal Rank Fusion, chunking, Contextual Retrieval, reranking, agentic search |
 | **Agents** | Tool use and MCP, workflows vs agents, multi-agent systems, context engineering, tool design |
 | **Evals** | Error analysis, criteria drift, LLM-as-judge and its biases, pass@k vs pass^k |
-| **Production** | Prompt caching (with a live cost calculator), batching, model routing, latency, guardrails, observability |
+| **Production** | Prompt caching (with a live cost calculator), batching, model routing, latency, guardrails, observability, and Perplexity's intelligence architecture |
 | **Before vs after** | Every measured improvement from the sources in one table |
 | **Lessons from the field** | Real problems teams hit and how they fixed them |
 | **Interview terms** | 53 terms, each with the word's meaning, the exact definition, a memory trick and likely interview questions with short answers |
@@ -22,7 +22,7 @@ The whole guide is a single static page with no framework, no build step at runt
 | **Real interview experiences** | Nine self-reported interview loops and four aggregate studies, with recurring patterns and a four-week prep plan |
 | **Glossary, reading plan, courses, sources** | A 4-week reading order, the free courses the labs publish, and every source grouped |
 
-In numbers: 22 lessons, 12 original diagrams, 13 before/after bar charts, 43 glossary entries, 53 interview terms, 24 ranked interview questions and 9 interview experiences. Every lesson opens with a box that defines each term it uses, so definitions repeat on every read.
+In numbers: 23 lessons, 12 original diagrams, 13 before/after bar charts, 43 glossary entries, 53 interview terms, 24 ranked interview questions and 9 interview experiences. Every lesson opens with a box that defines each term it uses, so definitions repeat on every read.
 
 ## Project structure
 
@@ -33,7 +33,7 @@ src/                 Page sections, assembled in file-name order
   03-search.html       Lessons 4-10
   04-agents.html       Lessons 11-15
   05-evals.html        Lessons 16-19
-  06-production.html   Lessons 20-22
+  06-production.html   Lessons 20-23
   07-wall.html         Before/after results and field lessons
   075-interview.html   Interview terms (generated, see below)
   076-asked.html       Most asked interview questions (generated)
