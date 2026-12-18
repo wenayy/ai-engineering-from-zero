@@ -146,6 +146,35 @@ footer{color:var(--mute);font-size:14px}
 .tgrp small{font-family:"Red Hat Text",sans-serif;font-weight:400;color:var(--mute);font-size:.9rem;margin-left:6px}
 .tjump{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .tjump a{background:var(--bluebg);color:var(--ink);padding:8px 12px;border-radius:999px;text-decoration:none;font-size:.9rem;min-height:36px;display:inline-flex;align-items:center}
+.qlist{display:grid;gap:14px;margin:12px 0 28px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.qtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.qn{font-family:"Red Hat Display",sans-serif;font-weight:800;background:var(--yel);color:var(--bg,#0b1433);border-radius:999px;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center}
+.qt{background:var(--bluebg);border-radius:999px;padding:3px 10px;font-size:.85rem}
+.meter{display:inline-flex;align-items:center;gap:3px;margin-left:auto}
+.meter i{width:10px;height:10px;border-radius:3px;background:var(--line)}
+.meter i.on{background:var(--teal)}
+.meter em{font-style:normal;font-size:.85rem;color:var(--mute);margin-left:6px}
+.q h4{font-family:"Red Hat Display",sans-serif;font-weight:800;font-size:1.15rem;margin:4px 0 10px}
+.q p{margin:0 0 10px;line-height:1.55}
+.qa span,.qc span,.xtip span{display:block;font-size:.8rem;font-weight:700;margin-bottom:2px}
+.qa span{color:var(--teal)}.qc span{color:var(--yel)}
+.qc{background:var(--yelbg);border-radius:10px;padding:8px 10px}
+.qloop,.qlink{font-size:.92rem;color:var(--mute)}
+.xcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px;margin:12px 0 24px}
+.xcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.xhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.xhead h4{font-family:"Red Hat Display",sans-serif;font-weight:800;font-size:1.15rem;margin:0}
+.xout{font-size:.8rem;background:var(--panel2);border-radius:999px;padding:3px 10px;text-align:right}
+.xrole{color:var(--mute);font-size:.9rem;margin:6px 0 10px}
+.xrounds{padding-left:20px;margin:0 0 10px}.xrounds li{margin-bottom:6px;line-height:1.5}
+.xtip{background:var(--tealbg);border-radius:10px;padding:8px 10px;margin:0}.xtip span{color:var(--teal)}
+.box.words{background:var(--panel2);border:1px dashed var(--line);margin:12px 0}
+.box.words h4{color:var(--yel)}
+.box.words dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:6px 18px;margin:0}
+.box.words div{line-height:1.45;font-size:.93rem}
+.box.words dt{display:inline;font-weight:700;color:var(--ink)}
+.box.words dd{display:inline;margin:0;color:var(--mute)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -225,6 +254,8 @@ footer{color:var(--mute);font-size:14px}
 <a href="#beforeafter">Before vs after</a>
 <a href="#field">Lessons from the field</a>
 <a href="#interview">Interview terms</a>
+<a href="#asked">Most asked</a>
+<a href="#experiences">Real interviews</a>
 <a href="#glossary">Glossary</a>
 <a href="#reading">Reading order</a>
 <a href="#courses">Courses</a>
