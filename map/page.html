@@ -111,6 +111,22 @@ i.b{background:var(--f)}i.m{background:#56628f}i.g{background:var(--teal)}i.r{ba
 .wb em.a{color:var(--ink);font-weight:600}
 .wp{font:800 20px "Red Hat Display",system-ui,sans-serif;text-align:right;color:var(--teal)}
 @media(max-width:640px){.wr{grid-template-columns:minmax(0,1fr) 3.8em}.wb{grid-column:1/-1;grid-row:2}.wp{grid-row:1;grid-column:2}}
+/* how to read + explainers */
+.howto{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:22px}
+.howto h3{font:800 22px "Red Hat Display",system-ui,sans-serif;margin:0 0 12px;color:var(--yel)}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px 18px;margin-bottom:12px}
+.hgrid div{font-size:15px}
+.sw{display:inline-block;width:34px;height:12px;border-radius:6px;margin-right:8px;vertical-align:0}
+.sw.m{background:#56628f}.sw.g{background:var(--teal)}
+.howto .big{font:800 20px "Red Hat Display",system-ui,sans-serif;color:var(--teal);margin-right:8px}
+.howto .calc{font-size:15px;margin:0 0 8px;max-width:none}
+.ex{grid-column:1/-1;background:var(--panel);border-radius:12px;padding:12px 14px;margin-top:4px;font-size:14.5px}
+.ex p{margin:4px 0;max-width:none}
+.ex span{display:inline-block;min-width:7.5em;font-weight:600;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.03em}
+.exw{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:3px}
+.exw b{color:var(--yel)}
+.ex .tr{color:var(--teal);font-weight:600}
+@media(max-width:640px){.ex span{display:block}}
 /* hooks */
 .hooks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .hk{background:var(--panel);border-radius:14px;padding:16px}
@@ -162,7 +178,8 @@ footer{font-size:14px;color:var(--mute)}
 </div></section>
 
 <section class="band alt" id="wins"><div class="wrap">
-<div class="head"><div><h2>What each idea bought, in numbers</h2><p class="mute">Grey is before, colour is after. These are the publishers’ own tests on their own data: strong hints, so measure on yours.</p></div></div>
+<div class="head"><div><h2>What each idea bought, in numbers</h2><p class="mute">Grey is before, teal is after, and each row explains what the words mean. These are the publishers’ own tests on their own data: strong hints, so measure on yours.</p></div></div>
+%%HOWTO%%
 <div class="tiles">%%TILES%%</div>
 <div class="wins">
 %%WINS%%

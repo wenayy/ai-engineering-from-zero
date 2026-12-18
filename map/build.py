@@ -2,7 +2,7 @@
 import sys, html, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import hero, gallery
+import hero, gallery, explain
 data_js = open(os.path.join(HERE, 'data.js')).read()
 # measured wins: (change, metric, before, after, before label, after label, lower is better, source)
 wins = [
@@ -43,7 +43,8 @@ def win_rows():
         out.append(f'<div class="wr"><div class="wt"><b>{e(ch)}</b><span>{e(met)} \u00b7 {e(src)}</span></div>'
                    f'<div class="wb"><span class="bt"><i class="m" style="width:{b/m*100:.1f}%"></i></span><em>{e(bl)}</em>'
                    f'<span class="bt"><i class="{"g" if good else "r"}" style="width:{a/m*100:.1f}%"></i></span><em class="a">{e(al)}</em></div>'
-                   f'<div class="wp">{pct:+.0f}%</div></div>')
+                   f'<div class="wp">{pct:+.0f}%</div>'
+                   f'{explain.block(explain.get(ch, met))}</div>')
     return '\n'.join(out)
 def gal():
     out = []
@@ -52,7 +53,7 @@ def gal():
     return '\n'.join(out)
 tpl = open(os.path.join(HERE, 'page.html')).read()
 page = (tpl.replace('%%HERO%%', hero.build()).replace('%%GALLERY%%', gal()).replace('%%WINS%%', win_rows())
-        .replace('%%TILES%%', ''.join(f'<div class="tile"><b>{e(v)}</b><span>{e(t)}</span><small>{e(s)}</small></div>' for v,t,s in tiles))
+        .replace('%%HOWTO%%', explain.HOW_TO_READ).replace('%%TILES%%', ''.join(f'<div class="tile"><b>{e(v)}</b><span>{e(t)}</span><small>{e(s)}</small></div>' for v,t,s in tiles))
         .replace('%%HOOKS%%', ''.join(f'<div class="hk"><span>{e(a)}</span><b>{e(b)}</b></div>' for a,b in hooks))
         .replace('%%DATA%%', data_js))
 out = os.path.join(HERE, '..', 'public', 'map.html')
