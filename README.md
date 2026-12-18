@@ -2,6 +2,8 @@
 
 A beginner-friendly, first-principles field guide to building production AI systems: retrieval and RAG, hybrid search, agents, evaluations, cost and latency. Every idea starts from the plain meaning of the word, then the exact technical meaning, an analogy and a memory trick, and every claim links to the original source.
 
+**Live site:** https://ai-engineering-from-zero.pages.dev
+
 The whole guide is a single static page with no framework, no build step at runtime and no tracking.
 
 ## What's inside
@@ -70,14 +72,13 @@ Edit the files in `src/` (or the term data in `scripts/build_terms.py`), rebuild
 
 ## Deploying to Cloudflare Pages
 
-The site is plain static files, so Cloudflare Pages can serve `public/` directly.
+The site is plain static files, served from `public/` by Cloudflare Pages at https://ai-engineering-from-zero.pages.dev.
 
-1. In the Cloudflare dashboard, open **Workers & Pages**, choose **Create**, then the **Pages** tab and **Connect to Git**.
-2. Pick this repository.
-3. Set **Framework preset** to *None*, leave **Build command** empty, and set **Build output directory** to `public`.
-4. Choose **Save and Deploy**.
+To deploy a new version after rebuilding:
 
-Every push to `main` then redeploys automatically, and the site is served at `https://<project-name>.pages.dev`.
+```sh
+npx wrangler pages deploy public --project-name ai-engineering-from-zero
+```
 
 ## Sources and credits
 
