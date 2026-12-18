@@ -1,0 +1,279 @@
+
+<section class="band alt" id="agents">
+<div class="wrap">
+<div class="part"><span class="tag">Part 3</span><h2>Agents: models that use tools and take steps</h2></div>
+<p class="mute">An <b>agent</b> (from Latin "agere", to act) is a model that acts: it chooses a tool, sees the result, and decides the next step, in a loop, until the job is done. This part goes from one tool call to many agents working together.</p>
+
+<!-- L11 -->
+<article class="lesson" id="tools">
+<div class="lhead"><span class="lnum">Lesson 11</span><h3>Tool use (function calling) and MCP</h3></div>
+<p class="word"><b>Tool</b> = a function your code can run (search, read a file, send email). <b>Function calling</b> = the model "calls" a function by writing its name and arguments as JSON. <b>MCP</b> = Model Context Protocol: one standard "plug" so any tool server works with any AI app.</p>
+<p>The model never runs anything itself. You describe the tools (name, what it does, input schema). The model replies "call <code>get_weather</code> with <code>{"city": "Prayagraj"}</code>". <b>Your code</b> runs it and sends the result back. The model reads the result and either answers or calls another tool.</p>
+<div class="grid2">
+<div class="box an"><h4>Everyday picture</h4><p>A manager on the phone with an assistant. The manager (model) says "please look up the train timings". The assistant (your code) does it and reads back the answer. The manager never touches the computer.</p></div>
+<div class="box mn"><h4>Memory trick</h4><p><b>"Model asks, code acts."</b></p></div>
+</div>
+<figure class="diag"><svg viewBox="0 0 760 210" role="img" aria-label="Tool calling loop">
+<defs><marker id="a11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b3bce3"/></marker></defs>
+<rect x="10" y="70" width="140" height="70" rx="12" fill="#18265a"/><text x="80" y="102" text-anchor="middle" class="h">Your app</text><text x="80" y="122" text-anchor="middle" class="s">sends tools + question</text>
+<rect x="310" y="20" width="140" height="70" rx="12" fill="#3b4fd8"/><text x="380" y="52" text-anchor="middle" class="h">LLM</text><text x="380" y="72" text-anchor="middle" class="s" style="fill:#dfe4ff">"call get_weather"</text>
+<rect x="310" y="130" width="140" height="70" rx="12" fill="#0f3a4a"/><text x="380" y="162" text-anchor="middle" class="h">Tool runs</text><text x="380" y="182" text-anchor="middle" class="s">in YOUR code</text>
+<rect x="610" y="70" width="140" height="70" rx="12" fill="#3a3a25"/><text x="680" y="102" text-anchor="middle" class="h" style="fill:#f7e463">Final answer</text><text x="680" y="122" text-anchor="middle" class="s">when no more calls</text>
+<path d="M150 90 L307 55" stroke="#b3bce3" stroke-width="2" marker-end="url(#a11)"/>
+<path d="M380 92 L380 127" stroke="#b3bce3" stroke-width="2" marker-end="url(#a11)"/>
+<path d="M330 128 Q260 110 330 92" stroke="#4fc1c6" stroke-width="2" fill="none" marker-end="url(#a11)"/><text x="215" y="114" class="s" style="fill:#4fc1c6">result goes back</text>
+<path d="M452 55 L607 95" stroke="#b3bce3" stroke-width="2" marker-end="url(#a11)"/>
+</svg><figcaption>The loop repeats until the model answers instead of calling a tool.</figcaption></figure>
+<h4>MCP: why a standard plug matters</h4>
+<p>Before MCP (announced by Anthropic on 25 Nov 2024), every app wrote custom glue for every data source: N apps × M tools integrations. MCP defines <b>servers</b> (expose tools and data) and <b>clients</b> (AI apps that use them), so one Google Drive server works in Claude, IDEs and other agents. Early adopters included Block, Apollo, Zed, Replit, Codeium and Sourcegraph. OpenAI and others later added support too.</p>
+<div class="code"><div class="codebar"><span>Python: the agent loop with one tool</span><button type="button" class="cp">Copy</button></div><pre><code>import anthropic, json
+client = anthropic.Anthropic()
+tools = [{"name": "get_weather", "description": "Current weather for a city.",
+          "input_schema": {"type": "object", "properties": {"city": {"type": "string"}},
+                           "required": ["city"]}}]
+
+def run_tool(name, args):
+    if name == "get_weather":
+        return {"city": args["city"], "temp_c": 19}   # call a real API here
+
+messages = [{"role": "user", "content": "Do I need a jacket in Prayagraj?"}]
+while True:
+    r = client.messages.create(model="claude-sonnet-4-5", max_tokens=500,
+                               tools=tools, messages=messages)
+    messages.append({"role": "assistant", "content": r.content})
+    if r.stop_reason != "tool_use":
+        print(r.content[0].text); break
+    results = [{"type": "tool_result", "tool_use_id": b.id,
+                "content": json.dumps(run_tool(b.name, b.input))}
+               for b in r.content if b.type == "tool_use"]
+    messages.append({"role": "user", "content": results})</code></pre></div>
+<div class="box oops"><h4>Common mistakes</h4><ul>
+<li>Vague tool descriptions. The description <em>is</em> the prompt for that tool (Lesson 15).</li>
+<li>No loop limit. Always cap the number of steps and the spend.</li>
+<li>Giving write tools (send, delete, pay) without confirmation. Chip Huyen separates read tools (safe) from write tools (risky).</li>
+</ul></div>
+<p class="src">Sources: <a href="https://anthropic.com/news/model-context-protocol">Anthropic, Introducing MCP</a> · <a href="https://huyenchip.com/2025/01/07/agents.html">Chip Huyen, Agents</a> · Course: <a href="https://academy.claude.com/">Claude Academy: Introduction to MCP</a></p>
+</article>
+
+<!-- L12 -->
+<article class="lesson" id="patterns">
+<div class="lhead"><span class="lnum">Lesson 12</span><h3>Workflows vs agents, and the five patterns</h3></div>
+<p class="word"><b>Workflow</b> = steps fixed in your code, like a recipe. <b>Agent</b> = the model decides the steps itself, like a cook who improvises.</p>
+<p>Anthropic's "Building effective agents" (Dec 2024), written after working with dozens of teams, gives the central advice of modern AI engineering: <b>find the simplest solution possible, and only add complexity when it clearly improves results.</b> Often one well-prompted call with retrieval is enough. Workflows give predictability; agents give flexibility at a cost in money, speed and errors.</p>
+<div class="grid2">
+<div class="box an"><h4>Everyday picture</h4><p>A train vs a taxi. A train (workflow) follows fixed tracks: reliable, cheap, predictable. A taxi (agent) can go anywhere, but the route and price can surprise you. Use the train when the route is known.</p></div>
+<div class="box mn"><h4>Memory trick</h4><p><b>"Recipe first, chef later."</b> Start with a fixed recipe; hire a free-styling chef only when recipes can't cope.</p></div>
+</div>
+<figure class="diag"><svg viewBox="0 0 760 380" role="img" aria-label="Five agent patterns">
+<rect x="10" y="10" width="365" height="110" rx="12" fill="#18265a"/><text x="25" y="34" class="h">1. Prompt chaining</text>
+<rect x="25" y="50" width="70" height="32" rx="6" fill="#3b4fd8"/><rect x="125" y="50" width="50" height="32" rx="16" fill="#3a3a25"/><rect x="205" y="50" width="70" height="32" rx="6" fill="#3b4fd8"/><rect x="295" y="50" width="65" height="32" rx="6" fill="#0f3a4a"/>
+<text x="60" y="71" text-anchor="middle" class="s" style="fill:#fff">LLM 1</text><text x="150" y="71" text-anchor="middle" class="s" style="fill:#f7e463">gate</text><text x="240" y="71" text-anchor="middle" class="s" style="fill:#fff">LLM 2</text><text x="327" y="71" text-anchor="middle" class="s">out</text>
+<text x="25" y="106" class="s">outline → check → write. Trade time for accuracy.</text>
+<rect x="385" y="10" width="365" height="110" rx="12" fill="#18265a"/><text x="400" y="34" class="h">2. Routing</text>
+<rect x="400" y="55" width="70" height="32" rx="6" fill="#3a3a25"/><text x="435" y="76" text-anchor="middle" class="s" style="fill:#f7e463">router</text>
+<rect x="510" y="42" width="110" height="24" rx="6" fill="#3b4fd8"/><text x="565" y="58" text-anchor="middle" class="s" style="fill:#fff">refunds prompt</text>
+<rect x="510" y="74" width="110" height="24" rx="6" fill="#3b4fd8"/><text x="565" y="90" text-anchor="middle" class="s" style="fill:#fff">tech prompt</text>
+<rect x="635" y="58" width="100" height="24" rx="6" fill="#0f3a4a"/><text x="685" y="74" text-anchor="middle" class="s">small model</text>
+<text x="400" y="110" class="s">classify, then send to the right specialist or model.</text>
+<rect x="10" y="130" width="365" height="110" rx="12" fill="#18265a"/><text x="25" y="154" class="h">3. Parallelization</text>
+<rect x="25" y="170" width="95" height="24" rx="6" fill="#3b4fd8"/><rect x="25" y="200" width="95" height="24" rx="6" fill="#3b4fd8"/><rect x="135" y="170" width="95" height="24" rx="6" fill="#3b4fd8"/><rect x="135" y="200" width="95" height="24" rx="6" fill="#3b4fd8"/>
+<text x="250" y="190" class="s">sectioning: split the job</text><text x="250" y="212" class="s">voting: same job, many tries</text>
+<rect x="385" y="130" width="365" height="110" rx="12" fill="#18265a"/><text x="400" y="154" class="h">4. Orchestrator-workers</text>
+<rect x="400" y="170" width="90" height="50" rx="8" fill="#3a3a25"/><text x="445" y="200" text-anchor="middle" class="s" style="fill:#f7e463">orchestrator</text>
+<rect x="520" y="166" width="70" height="22" rx="6" fill="#3b4fd8"/><rect x="520" y="194" width="70" height="22" rx="6" fill="#3b4fd8"/><rect x="600" y="180" width="70" height="22" rx="6" fill="#3b4fd8"/>
+<text x="400" y="234" class="s">plans subtasks on the fly, then combines results.</text>
+<rect x="10" y="250" width="365" height="120" rx="12" fill="#18265a"/><text x="25" y="274" class="h">5. Evaluator-optimizer</text>
+<rect x="25" y="290" width="100" height="36" rx="6" fill="#3b4fd8"/><text x="75" y="313" text-anchor="middle" class="s" style="fill:#fff">generator</text>
+<rect x="215" y="290" width="100" height="36" rx="6" fill="#3e1d2a"/><text x="265" y="313" text-anchor="middle" class="s" style="fill:#ffb39f">evaluator</text>
+<path d="M125 300 L213 300" stroke="#b3bce3" stroke-width="2"/><path d="M215 318 L127 318" stroke="#4fc1c6" stroke-width="2"/>
+<text x="25" y="354" class="s">draft → critique → improve, until good enough.</text>
+<rect x="385" y="250" width="365" height="120" rx="12" fill="#121d47" stroke="#3b4fd8"/><text x="400" y="274" class="h">Autonomous agent</text>
+<text x="400" y="298" class="s">LLM ⇄ environment loop: act, observe, repeat.</text>
+<text x="400" y="320" class="s">Needs: ground truth from tools each step,</text>
+<text x="400" y="340" class="s">stopping rules (max steps), sandbox testing.</text>
+</svg><figcaption>Based on the patterns in <a href="https://anthropic.com/engineering/building-effective-agents">Anthropic's Building effective agents</a>, which has its own diagrams for each.</figcaption></figure>
+<h4>Why "simple first": errors multiply</h4>
+<p>Chip Huyen's arithmetic: if each step is 95% right, then after 10 steps the whole task is right about 60% of the time, and after 100 steps only about 0.6%. Every extra step is another chance to fail.</p>
+<div class="ba"><div class="barow"><div><h4>Chance the whole task succeeds</h4><p>Each step 95% accurate: 0.95 to the power of the number of steps.</p></div>
+<div class="bars">
+<div class="bar"><span>1 step</span><i class="n" style="width:95%">95%</i></div>
+<div class="bar"><span>10 steps</span><i class="n" style="width:60%">≈ 60%</i></div>
+<div class="bar"><span>30 steps</span><i class="o" style="width:21%">≈ 21%</i></div>
+<div class="bar"><span>100 steps</span><i class="o" style="width:2%">≈ 0.6%</i></div>
+</div></div></div>
+<h4>The three principles (Anthropic) and OpenAI's matching advice</h4>
+<div class="tw"><table class="stack"><thead><tr><th>Principle</th><th>What it means in practice</th></tr></thead><tbody>
+<tr><td>Simplicity</td><td>Fewest moving parts. OpenAI's guide: start with a single agent and add tools before you split into many agents.</td></tr>
+<tr><td>Transparency</td><td>Show the agent's plan and steps so people and logs can follow it.</td></tr>
+<tr><td>Agent-computer interface (ACI)</td><td>Design tools as carefully as a UI for humans: docs, examples, clear errors (Lesson 15).</td></tr>
+<tr><td>Frameworks with care</td><td>Anthropic: "Incorrect assumptions about what's under the hood are a common source of customer error." Start with the raw API; know what the framework sends.</td></tr>
+<tr><td>Prototype big, then shrink</td><td>OpenAI: build with the most capable model to set a quality bar with evals, then swap in smaller models where they still pass.</td></tr>
+</tbody></table></div>
+<div class="box how"><h4>When is an agent worth it? (OpenAI's practical guide)</h4><ul>
+<li>Complex decisions with judgment and exceptions (like refund approvals).</li>
+<li>Rules so many and tangled that code becomes hard to maintain.</li>
+<li>Lots of unstructured data: reading documents, talking with users.</li>
+</ul><p>If none of these apply, a deterministic workflow is probably better.</p></div>
+<div class="box oops"><h4>Common mistakes</h4><ul>
+<li>Starting with a multi-agent framework for a task one prompt could do.</li>
+<li>Letting the agent plan and execute in one go. Chip Huyen: decouple planning from execution, and validate the plan (with rules or another model) before running it.</li>
+<li>No stopping condition: the agent loops, spends money and never finishes.</li>
+</ul></div>
+<div class="check"><h4>Check yourself</h4>
+<details><summary>Customer emails come in 4 known types, each with a known fix. Which pattern?</summary><div>Routing: classify, then send each type to its own prompt (or a cheaper model for easy types). No autonomous agent needed.</div></details>
+<details><summary>Why can 10 decent steps be worse than 1 great step?</summary><div>Errors compound: 0.95 to the 10th power is about 0.60.</div></details>
+</div>
+<p class="src">Sources: <a href="https://anthropic.com/engineering/building-effective-agents">Anthropic, Building effective agents</a> · <a href="https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf">OpenAI, A practical guide to building agents (PDF)</a> · <a href="https://huyenchip.com/2025/01/07/agents.html">Chip Huyen, Agents</a> · <a href="https://lilianweng.github.io/posts/2023-06-23-agent">Lilian Weng (ReAct, Reflexion)</a></p>
+</article>
+
+<!-- L13 -->
+<article class="lesson" id="multiagent">
+<div class="lhead"><span class="lnum">Lesson 13</span><h3>Multi-agent systems: how Anthropic built Research</h3></div>
+<p class="word"><b>Multi-agent</b> = several agents working together. <b>Lead agent</b> (orchestrator) = the boss who plans. <b>Subagent</b> = a helper given one part of the job, with its own fresh context window.</p>
+<p>Anthropic's Research feature uses a lead agent (Claude Opus 4) that plans and spawns subagents (Claude Sonnet 4) to search in parallel. Each subagent explores one direction in its own clean context and returns a short summary. The lead combines them, and a citation agent attaches sources.</p>
+<div class="grid2">
+<div class="box an"><h4>Everyday picture</h4><p>An editor writing a big news story sends three reporters to different cities. Each comes back with a one-page summary, not their whole notebook. The editor's desk stays clean, and the story gets written in a third of the time.</p></div>
+<div class="box mn"><h4>Memory trick</h4><p><b>"Split the search, share the summary."</b></p></div>
+</div>
+<div class="nums">
+<div class="num"><b>+90.2%</b><span>multi-agent (Opus 4 lead + Sonnet 4 helpers) vs single Opus 4 on their internal research eval</span></div>
+<div class="num"><b>80%</b><span>of performance variance on BrowseComp explained by token usage alone (3 factors explained 95%)</span></div>
+<div class="num"><b>≈ 4× / 15×</b><span>agents use ~4× the tokens of chat; multi-agent ~15×</span></div>
+<div class="num"><b>−90%</b><span>research time with 3–5 subagents in parallel, each using 3+ tools in parallel</span></div>
+</div>
+<p><b>Plain meaning:</b> multi-agent mostly wins because it spends more tokens in parallel, in separate clean contexts. So it's worth it only for valuable, wide tasks (research), not for tightly linked tasks like most coding, where agents would need to share lots of context.</p>
+<h4>Their eight prompting lessons, made concrete</h4>
+<div class="tw"><table class="stack"><thead><tr><th>Lesson</th><th>What went wrong before</th><th>Fix</th></tr></thead><tbody>
+<tr><td>Think like your agents</td><td>Hard to see why agents failed</td><td>Simulate them step by step in a console with the exact prompts and tools</td></tr>
+<tr><td>Teach the lead to delegate</td><td>Vague tasks like "research the semiconductor shortage": subagents duplicated each other's work</td><td>Each subagent gets an objective, output format, tools to use and clear task boundaries</td></tr>
+<tr><td>Scale effort to the question</td><td>Early versions spawned <b>50 subagents</b> for simple queries</td><td>Rules in the prompt: simple fact = 1 agent, 3–10 tool calls; comparison = 2–4 subagents, 10–15 calls each; complex = 10+ subagents</td></tr>
+<tr><td>Tool design and selection</td><td>Wrong tool picked, e.g. web search for something in Slack</td><td>Clear tool descriptions plus heuristics (check all tools first, prefer specialised ones)</td></tr>
+<tr><td>Let agents improve themselves</td><td>Flawed tool descriptions</td><td>A tool-testing agent rewrote descriptions: <b>40% less task time</b> for later agents</td></tr>
+<tr><td>Start wide, then narrow</td><td>Long, overly specific queries returned few results</td><td>Short broad searches first, then focus, like expert humans</td></tr>
+<tr><td>Guide the thinking</td><td>Unplanned steps</td><td>Extended thinking as a scratchpad for planning and for judging tool results</td></tr>
+<tr><td>Parallel tool calls</td><td>Slow, one-at-a-time searching</td><td>3–5 subagents at once, each making 3+ parallel tool calls: up to 90% faster</td></tr>
+</tbody></table></div>
+<h4>How they evaluated it</h4>
+<ul>
+<li>Started with about <b>20 queries</b> from real usage. Early changes moved success from 30% to 80%, so small sets were enough to see big effects.</li>
+<li>One LLM judge with a rubric (factual accuracy, citation accuracy, completeness, source quality, tool efficiency), scoring 0.0 to 1.0 plus pass/fail. A single judge call was more consistent than several.</li>
+<li>Humans still caught what automation missed: agents preferred <b>SEO content farms</b> over authoritative sources like academic PDFs, so they added source-quality heuristics.</li>
+<li>Judge the end state, not whether the agent followed one "correct" path; agents find valid different routes.</li>
+</ul>
+<h4>Production problems they hit</h4>
+<ul>
+<li><b>Errors compound in long stateful runs</b>: restarting from scratch was costly, so they built resume-from-checkpoint and let the model handle tool failures gracefully, plus retries.</li>
+<li><b>Debugging non-determinism</b>: full production tracing (decisions and interactions, not message contents) to find root causes.</li>
+<li><b>Deploys break running agents</b>: "rainbow deployments" shift traffic gradually so old and new versions both run.</li>
+<li><b>Synchronous bottleneck</b>: the lead waits for each batch of subagents; async is future work.</li>
+<li><b>Game of telephone</b>: subagents write big outputs to files and pass back light references, not everything through the lead.</li>
+<li><b>Long context</b>: past 200k tokens, context gets truncated, so the lead saves its plan to memory.</li>
+</ul>
+<div class="box oops"><h4>Common mistakes</h4><ul>
+<li>Using multi-agent for cheap, simple tasks. It burns ~15× tokens.</li>
+<li>Subagents with fuzzy instructions: duplicated work and gaps.</li>
+<li>Letting every subagent pass full transcripts back. Pass condensed summaries (1,000–2,000 tokens) or files.</li>
+</ul></div>
+<p class="src">Source: <a href="https://anthropic.com/engineering/multi-agent-research-system">Anthropic, How we built our multi-agent research system (Jun 2025)</a> (see its architecture diagrams)</p>
+</article>
+
+<!-- L14 -->
+<article class="lesson" id="context">
+<div class="lhead"><span class="lnum">Lesson 14</span><h3>Context engineering and long-running agents</h3></div>
+<p class="word"><b>Context engineering</b> = carefully choosing and arranging everything the model sees at each step, not only the prompt words. Think of "engineering" as designing the whole desk, not just writing one note.</p>
+<p>Anthropic describes it as the natural next step after prompt engineering. Agents run for many turns, and each turn adds tool results to the context. Without care, the desk fills with junk and the model gets worse (context rot, Lesson 2). The goal: the smallest set of high-signal tokens for the next step.</p>
+<div class="grid2">
+<div class="box an"><h4>Everyday picture</h4><p>A surgeon's tray. A nurse hands over exactly the instruments needed for this stage of the operation, and takes away the used ones. Not every tool in the hospital on one tray.</p></div>
+<div class="box mn"><h4>Memory trick</h4><p><b>"Right tokens, right time."</b></p></div>
+</div>
+<h4>The toolkit</h4>
+<div class="tw"><table class="stack"><thead><tr><th>Technique</th><th>Plain meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td>Right-altitude system prompt</td><td>Clear guidance, not brittle if/else, not vague</td><td>Sections like background, instructions, tool guidance, output format</td></tr>
+<tr><td>Minimal, distinct tools</td><td>If a human can't say which tool to use, neither can the agent</td><td>Remove overlapping tools</td></tr>
+<tr><td>Canonical examples</td><td>A few diverse, typical examples, not every edge case</td><td>3 to 5 examples of good behaviour</td></tr>
+<tr><td>Just-in-time retrieval</td><td>Keep pointers (file paths, URLs); load content when needed</td><td>Claude Code: CLAUDE.md loaded upfront, then glob and grep to find files</td></tr>
+<tr><td>Compaction</td><td>Summarise the conversation when it nears the limit and continue from the summary</td><td>Keep decisions, open bugs; drop old raw tool output</td></tr>
+<tr><td>Structured note-taking</td><td>The agent writes notes to a file outside the context and reads them later</td><td>Claude playing Pokémon kept progress notes across thousands of steps</td></tr>
+<tr><td>Sub-agents</td><td>Helpers explore in their own context and return 1,000–2,000 token summaries</td><td>See Lesson 13</td></tr>
+</tbody></table></div>
+<h4>Long-running coding agents: the harness</h4>
+<p>"Effective harnesses for long-running agents" (Anthropic, Nov 2025) tackled agents that must work across many sessions (each starting with a blank memory). Problems seen:</p>
+<ul>
+<li><b>Trying to one-shot</b> the whole app and running out of context halfway, leaving a mess.</li>
+<li><b>Declaring victory early</b>: a later session sees some progress and says "done".</li>
+<li><b>Messy handoffs</b>: the next session can't tell what works.</li>
+</ul>
+<p><b>Their fix:</b> an <b>initializer agent</b> runs first and writes a feature list as JSON (200+ features, all marked failing), an <code>init.sh</code> script to start the app, a progress notes file and a first git commit. Then each <b>coding agent</b> session picks <b>one</b> feature, tests it end to end (with browser automation, as a user would), only flips that feature's <code>passes</code> field, commits, and leaves a clean state. They used JSON because the model was less likely to wrongly rewrite it than Markdown.</p>
+<figure class="diag"><svg viewBox="0 0 760 170" role="img" aria-label="Long-running harness">
+<defs><marker id="a14" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b3bce3"/></marker></defs>
+<rect x="10" y="40" width="170" height="90" rx="12" fill="#3a3a25"/><text x="95" y="66" text-anchor="middle" class="h" style="fill:#f7e463">Initializer</text><text x="95" y="88" text-anchor="middle" class="s">features.json (all failing)</text><text x="95" y="106" text-anchor="middle" class="s">init.sh, progress.txt, git</text>
+<rect x="230" y="40" width="150" height="90" rx="12" fill="#3b4fd8"/><text x="305" y="70" text-anchor="middle" class="h">Session 1</text><text x="305" y="94" text-anchor="middle" class="s" style="fill:#dfe4ff">1 feature, test,</text><text x="305" y="110" text-anchor="middle" class="s" style="fill:#dfe4ff">commit, notes</text>
+<rect x="420" y="40" width="150" height="90" rx="12" fill="#3b4fd8"/><text x="495" y="70" text-anchor="middle" class="h">Session 2</text><text x="495" y="94" text-anchor="middle" class="s" style="fill:#dfe4ff">read notes + git log,</text><text x="495" y="110" text-anchor="middle" class="s" style="fill:#dfe4ff">next feature</text>
+<rect x="610" y="40" width="140" height="90" rx="12" fill="#0f3a4a"/><text x="680" y="80" text-anchor="middle" class="h">... all pass</text>
+<path d="M180 85 L227 85" stroke="#b3bce3" stroke-width="2" marker-end="url(#a14)"/><path d="M380 85 L417 85" stroke="#b3bce3" stroke-width="2" marker-end="url(#a14)"/><path d="M570 85 L607 85" stroke="#b3bce3" stroke-width="2" marker-end="url(#a14)"/>
+</svg><figcaption>Shift work with handover notes: each session leaves the codebase clean for the next.</figcaption></figure>
+<div class="box oops"><h4>Common mistakes</h4><ul>
+<li>Keeping every tool result forever in the conversation.</li>
+<li>No external memory: the agent repeats work after each reset.</li>
+<li>Letting the agent mark its own work done without a real test.</li>
+</ul></div>
+<p class="src">Sources: <a href="https://anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic, Effective context engineering for AI agents</a> · <a href="https://anthropic.com/engineering/effective-harnesses-for-long-running-agents">Anthropic, Effective harnesses for long-running agents</a></p>
+</article>
+
+<!-- L15 -->
+<article class="lesson" id="tooldesign">
+<div class="lhead"><span class="lnum">Lesson 15</span><h3>Designing tools agents can actually use</h3></div>
+<p class="word"><b>ACI</b> = agent-computer interface, like UI (user interface) but for the model. <b>Poka-yoke</b> = Japanese for "mistake-proofing": design so errors are hard to make.</p>
+<p>A tool is a contract between deterministic code and a non-deterministic model. Anthropic said that when building their SWE-bench coding agent, they spent <b>more time optimising tools than the overall prompt</b>.</p>
+<div class="grid2">
+<div class="box an"><h4>Everyday picture</h4><p>A good kitchen gadget has one clear job, a handle that only fits one way, and a label. A drawer full of similar knives with no labels slows any cook down.</p></div>
+<div class="box mn"><h4>Memory trick</h4><p><b>"Clear name, clear job, clear error."</b></p></div>
+</div>
+<h4>Rules from "Writing effective tools for agents"</h4>
+<div class="tw"><table class="stack"><thead><tr><th>Rule</th><th>Before → after</th></tr></thead><tbody>
+<tr><td>Build for tasks, not APIs</td><td><code>list_contacts</code> (returns everything) → <code>search_contacts</code>; <code>list_users + list_events + create_event</code> → <code>schedule_event</code></td></tr>
+<tr><td>Namespace related tools</td><td>Many "search" tools → <code>asana_projects_search</code>, <code>jira_search</code></td></tr>
+<tr><td>Return meaning, not IDs</td><td>UUIDs → names and readable fields; IDs only when needed for the next call</td></tr>
+<tr><td>Offer concise vs detailed</td><td>A <code>response_format</code> option: concise reply <b>72 tokens</b> vs detailed <b>206 tokens</b> in their Slack example</td></tr>
+<tr><td>Limit output size</td><td>Pagination, filters, truncation with a hint. Claude Code limits tool responses to 25,000 tokens by default</td></tr>
+<tr><td>Helpful errors</td><td>A raw traceback → "Date must be YYYY-MM-DD, for example 2025-06-01"</td></tr>
+<tr><td>Unambiguous parameter names</td><td><code>user</code> → <code>user_id</code></td></tr>
+<tr><td>Mistake-proof (poka-yoke)</td><td>Relative file paths caused errors after the agent changed folders → require absolute paths: the problem went away</td></tr>
+<tr><td>Formats the model writes easily</td><td>Avoid formats that need exact line counts or heavy escaping (e.g. code inside JSON); prefer what appears naturally on the internet</td></tr>
+</tbody></table></div>
+<p><b>Their method:</b> prototype tools, write realistic multi-step eval tasks (strong: "Customer ID 9182 reported being charged three times... find all relevant logs and determine if other customers were affected"; weak: "Find the cancellation request by Customer ID 45892"), run them, read transcripts, then let Claude Code rewrite the tools, checking on held-out tasks. This helped Claude Sonnet 3.5 reach then state-of-the-art on SWE-bench Verified.</p>
+<h4>Newer tricks (Nov 2025) and their measured gains</h4>
+<div class="ba">
+<div class="barow"><div><h4>Code execution with MCP</h4><p>Present tools as code files the agent imports and calls in a sandbox, loading only what it needs, and filter data in code before it reaches the model.</p></div>
+<div class="bars"><div class="bar"><span>Before</span><i class="o" style="width:100%">150,000 tokens</i></div><div class="bar"><span>After</span><i class="n" style="width:3%">2,000</i></div><div class="bar"><span>Saving</span><i class="n" style="width:98.7%">98.7%</i></div></div></div>
+<div class="barow"><div><h4>Tool Search Tool</h4><p>Don't load all tool definitions upfront (5 servers ≈ 55K tokens; Jira alone 17K; some setups 134K). Let the model search for tools.</p></div>
+<div class="bars"><div class="bar"><span>Tokens before</span><i class="o" style="width:100%">≈ 77K</i></div><div class="bar"><span>Tokens after</span><i class="n" style="width:11%">≈ 8.7K</i></div><div class="bar"><span>Opus 4 accuracy</span><i class="n" style="width:74%">49% → 74%</i></div><div class="bar"><span>Opus 4.5</span><i class="n" style="width:88%">79.5% → 88.1%</i></div></div></div>
+<div class="barow"><div><h4>Programmatic tool calling</h4><p>The model writes code that calls several tools and only returns the final result, instead of each result flowing through its context.</p></div>
+<div class="bars"><div class="bar"><span>Tokens before</span><i class="o" style="width:100%">43,588</i></div><div class="bar"><span>Tokens after</span><i class="n" style="width:63%">27,297 (−37%)</i></div></div></div>
+<div class="barow"><div><h4>Tool use examples</h4><p>Add concrete example calls to tool definitions, not just a schema.</p></div>
+<div class="bars"><div class="bar"><span>Before</span><i class="o" style="width:72%">72%</i></div><div class="bar"><span>After</span><i class="n" style="width:90%">90% (complex parameters)</i></div></div></div>
+</div>
+<p class="small mute">These are Anthropic's own measurements; a few of the published figures don't reconcile exactly (for example the stated ~85% token cut vs 77K → 8.7K), so treat them as direction and size, not exact.</p>
+<div class="code"><div class="codebar"><span>Python: a well-designed tool definition</span><button type="button" class="cp">Copy</button></div><pre><code>search_orders = {
+  "name": "orders_search",                      # namespaced, task-shaped
+  "description": ("Find a customer's orders. Use when the user mentions an order, "
+                  "payment or delivery. Returns at most `limit` orders, newest first."),
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "customer_email": {"type": "string", "description": "Exact email, e.g. a@b.com"},
+      "status": {"type": "string", "enum": ["paid", "refunded", "failed", "any"]},
+      "limit": {"type": "integer", "default": 5, "maximum": 20},
+      "response_format": {"type": "string", "enum": ["concise", "detailed"],
+                          "default": "concise"}},
+    "required": ["customer_email"]}}
+# On bad input return: "status must be one of paid/refunded/failed/any", not a traceback.</code></pre></div>
+<div class="box oops"><h4>Common mistakes</h4><ul>
+<li>Wrapping every REST endpoint as its own tool. Agents drown in near-duplicate tools.</li>
+<li>Returning huge JSON blobs. Each token is attention spent.</li>
+<li>Never reading transcripts of tool use. That's where you see the agent misusing parameters.</li>
+</ul></div>
+<p class="src">Sources: <a href="https://anthropic.com/engineering/writing-tools-for-agents">Anthropic, Writing effective tools for agents</a> · <a href="https://anthropic.com/engineering/building-effective-agents">Building effective agents (appendix on tools)</a> · <a href="https://anthropic.com/engineering/code-execution-with-mcp">Code execution with MCP</a> · <a href="https://anthropic.com/engineering/advanced-tool-use">Advanced tool use</a></p>
+</article>
+</div>
+</section>
