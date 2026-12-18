@@ -1,0 +1,159 @@
+
+<section class="band" id="evals">
+<div class="wrap">
+<div class="part"><span class="tag">Part 4</span><h2>Evals: how you know it actually works</h2></div>
+<p class="mute"><b>Eval</b> = short for evaluation: a test that scores your AI system's outputs. Every source in this guide agrees on one thing: teams that win are the teams that measure. Without evals, every prompt change is a guess.</p>
+
+<!-- L16 -->
+<article class="lesson" id="whyevals">
+<div class="lhead"><span class="lnum">Lesson 16</span><h3>Why evals, and the three levels</h3></div>
+<p>Hamel Husain helped build Lucy, a real-estate assistant at Rechat. Early progress was fast, then quality <b>plateaued</b>: fixing one failure broke another, and nobody could tell whether a change helped. The fix wasn't a better prompt. It was building evals, which turned guessing into a loop: <b>evaluate → debug → change → evaluate</b>.</p>
+<div class="grid2">
+<div class="box an"><h4>Everyday picture</h4><p>Cooking without tasting. You can follow the recipe, but you only know it's good by tasting, every time you change an ingredient. Evals are tasting spoons for software that writes text.</p></div>
+<div class="box mn"><h4>Memory trick</h4><p><b>"No taste test, no menu change."</b></p></div>
+</div>
+<figure class="diag"><svg viewBox="0 0 760 200" role="img" aria-label="Three levels of evals">
+<rect x="10" y="20" width="240" height="160" rx="12" fill="#0f3a4a"/><text x="25" y="46" class="h">Level 1: unit tests</text><text x="25" y="70" class="s">cheap code assertions</text><text x="25" y="90" class="s">"never show a UUID"</text><text x="25" y="110" class="s">"JSON parses"</text><text x="25" y="150" class="h" style="fill:#4fc1c6">every code change</text>
+<rect x="260" y="20" width="240" height="160" rx="12" fill="#1b2a78"/><text x="275" y="46" class="h">Level 2: human + model</text><text x="275" y="70" class="s">look at traces, label pass/fail,</text><text x="275" y="90" class="s">LLM judge aligned to humans</text><text x="275" y="150" class="h" style="fill:#a9b6ff">on a set cadence</text>
+<rect x="510" y="20" width="240" height="160" rx="12" fill="#3a3a25"/><text x="525" y="46" class="h" style="fill:#f7e463">Level 3: A/B tests</text><text x="525" y="70" class="s">real users, real outcomes,</text><text x="525" y="90" class="s">(clicks, resolution, revenue)</text><text x="525" y="150" class="h" style="fill:#f7e463">after major changes</text>
+</svg><figcaption>Based on Hamel Husain's "Your AI Product Needs Evals". Cost and realism rise from left to right.</figcaption></figure>
+<p>Two quotes from Hamel worth memorising: <b>"Remove ALL friction from looking at data"</b> (build a simple viewer for traces) and <b>"You are doing it wrong if you aren't looking at lots of data."</b></p>
+<div class="code"><div class="codebar"><span>Python: level 1 assertions with pytest</span><button type="button" class="cp">Copy</button></div><pre><code>import json, re
+
+CASES = ["Show me 2BHK listings in Prayagraj under 30k", "Email the client the new price"]
+
+def test_no_uuids_leak():
+    for q in CASES:
+        out = my_assistant(q)
+        assert not re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-", out), out
+
+def test_tool_call_is_valid_json():
+    call = my_assistant_tool_call("Find listings under 30k")
+    args = json.loads(call)                 # fails loudly if not JSON
+    assert args["max_price"] == 30000</code></pre></div>
+<div class="box oops"><h4>Common mistakes</h4><ul>
+<li>Eyeballing 5 outputs after each change and calling it "better".</li>
+<li>Buying an eval tool before looking at your own data. The tool can't tell you what "good" means for your product.</li>
+</ul></div>
+<p class="src">Source: <a href="https://hamel.dev/blog/posts/evals/">Hamel Husain, Your AI Product Needs Evals</a></p>
+</article>
+
+<!-- L17 -->
+<article class="lesson" id="buildevals">
+<div class="lhead"><span class="lnum">Lesson 17</span><h3>Building an eval set with error analysis</h3></div>
+<p class="word"><b>Error analysis</b> = reading many real outputs, writing down what went wrong, and grouping the failures into types. <b>Trace</b> = the full record of one run: inputs, prompts, tool calls, outputs.</p>
+<div class="box how"><h4>Step by step</h4><ol>
+<li><b>Collect 20–50 real cases</b>, from failures you've seen and real user questions (Anthropic's agent-evals guide says 20–50 is enough to start; their Research team began with about 20).</li>
+<li><b>Read the traces</b> and write a short note on each failure.</li>
+<li><b>Group notes into failure types</b> ("wrong date", "ignored filter", "made up a source"). Count them: fix the biggest first.</li>
+<li><b>Write graders</b>: code checks where possible, an LLM judge for fuzzy qualities, humans for calibration.</li>
+<li><b>Use binary pass/fail</b> rather than 1–5 scales: easier to agree on and to act on.</li>
+<li><b>Tie metrics to money</b> where you can (next box).</li>
+<li><b>Re-run on every change</b>; add each new production failure to the set.</li>
+</ol></div>
+<div class="grid2">
+<div class="box an"><h4>Everyday picture</h4><p>A doctor doesn't prescribe from one symptom. They examine many patients, notice patterns, then treat the most common illness. Error analysis is diagnosing your AI before treating it.</p></div>
+<div class="box mn"><h4>Memory trick</h4><p><b>"Read, tag, count, fix."</b></p></div>
+</div>
+<h4>Criteria drift: you learn what "good" means by grading</h4>
+<p>Shreya Shankar's "Who Validates the Validators?" found that people <b>cannot fully define good criteria before seeing outputs</b>: "users need criteria to grade outputs, but grading outputs helps users define criteria." So expect your rubric to change after you grade the first batch. That's normal, not a failure.</p>
+<h4>OpenAI's cookbook: tie evals to dollars (receipt-processing example)</h4>
+<ul>
+<li>Start with a tiny V0 and about 20 labelled samples, not a perfect dataset.</li>
+<li>Grade every step (field extraction) and the end result (should this receipt be audited?). Their example used many graders: exact string checks, similarity checks and LLM judges.</li>
+<li>Put a price on errors: a missed audit cost about <b>$30</b>, an unnecessary audit about <b>$2</b>. Now "better" means "cheaper in total", and you can see which errors matter.</li>
+</ul>
+<p>OpenAI's accuracy guide does the same with a support bot: +$20 for a solved case, −$40 for a human escalation, −$1,000 when a customer churns, which gives a break-even accuracy of about <b>81.5%</b>. Below that, the bot loses money.</p>
+<h4>The "intern test" (applied-LLMs)</h4>
+<p>Give the same input and context to a smart college student. Could they do it? If not, the problem is missing context, not the model. If yes but the model fails, fix the prompt. If even a careful intern would struggle, the task may be too hard: split it up.</p>
+<div class="box oops"><h4>Common mistakes</h4><ul>
+<li>Only synthetic "happy path" questions. Real users are messier.</li>
+<li>Huge rubrics with 10 criteria scored 1–5. Nobody agrees, nobody acts.</li>
+<li>Never updating the set, so it stops reflecting real traffic.</li>
+</ul></div>
+<div class="check"><h4>Check yourself</h4>
+<details><summary>You have 300 failed traces. Where do you start?</summary><div>Read a sample, tag each failure, count the tags, and fix the most frequent type first. Then turn those failures into eval cases.</div></details>
+</div>
+<p class="src">Sources: <a href="https://arxiv.org/abs/2404.12272">Shankar et al., Who Validates the Validators?</a> · <a href="https://developers.openai.com/cookbook/examples/partners/eval_driven_system_design/receipt_inspection">OpenAI cookbook, eval-driven system design</a> · <a href="https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy">OpenAI, Optimizing LLM accuracy</a> · <a href="https://oreilly.com/radar/what-we-learned-from-a-year-of-building-with-llms-part-i/">Applied-LLMs part I</a></p>
+</article>
+
+<!-- L18 -->
+<article class="lesson" id="judge">
+<div class="lhead"><span class="lnum">Lesson 18</span><h3>LLM-as-judge: using a model to grade a model</h3></div>
+<p class="word"><b>LLM-as-judge</b> = a model reads an output (and maybe a reference answer) and decides pass/fail or which is better. <b>Pairwise</b> = comparing two outputs side by side instead of scoring one alone.</p>
+<p>Humans are slow and expensive; code can't check "is this helpful?". A judge model fills the gap. It works, but only if you <b>check the judge against humans</b> and guard against known biases.</p>
+<div class="grid2">
+<div class="box an"><h4>Everyday picture</h4><p>A senior teacher grading essays with a rubric, after first comparing their grades with the head examiner's on 50 essays to make sure they agree.</p></div>
+<div class="box mn"><h4>Memory trick</h4><p><b>"Judge the judge first."</b></p></div>
+</div>
+<div class="nums">
+<div class="num"><b>85% vs 81%</b><span>Vicuna study: GPT-4 agreed with humans 85% of the time, more than humans agreed with each other (81%)</span></div>
+<div class="num"><b>68% → 94%</b><span>applied-LLMs: judge-human agreement after 3 rounds of prompt fixes</span></div>
+<div class="num"><b>~10% / ~25%</b><span>self-preference: GPT-4 favoured its own answers by ~10%, Claude-v1 by ~25% (older models)</span></div>
+<div class="num"><b>$3.5 vs $25</b><span>applied-LLMs: pairwise LLM comparison cost per unit vs human annotation</span></div>
+</div>
+<h4>Known biases and fixes</h4>
+<div class="tw"><table class="stack"><thead><tr><th>Bias</th><th>Fix</th></tr></thead><tbody>
+<tr><td>Position bias: prefers the first (or second) answer</td><td>Run each pair twice with the order swapped</td></tr>
+<tr><td>Verbosity bias: prefers longer answers</td><td>Compare answers of similar length, or tell it length is not quality</td></tr>
+<tr><td>Self-preference: prefers its own family's outputs</td><td>Use a judge from a different model family where possible</td></tr>
+<tr><td>Forced choice: picks a winner when both are equal</td><td>Allow ties</td></tr>
+<tr><td>Vague rubric</td><td>Binary questions ("Does the answer cite a source for every number? yes/no") with chain-of-thought first</td></tr>
+</tbody></table></div>
+<p><b>How to check the judge:</b> have humans label 50–100 outputs, run the judge on the same ones, and compute <b>precision and recall</b> for "fail" (does the judge catch real failures, and are its fails real?). Hamel recommends exactly this before trusting a judge. Iterate the judge prompt until agreement is high.</p>
+<div class="code"><div class="codebar"><span>Python: pairwise judge with order swap</span><button type="button" class="cp">Copy</button></div><pre><code>JUDGE = """Question: {q}
+Answer A: {a}
+Answer B: {b}
+Which answer is more correct and helpful for the question? Think step by step,
+then end with exactly one line: WINNER: A, WINNER: B, or WINNER: TIE"""
+
+def judge_pair(q, x, y):
+    first = ask_llm(JUDGE.format(q=q, a=x, b=y)).strip().splitlines()[-1]
+    second = ask_llm(JUDGE.format(q=q, a=y, b=x)).strip().splitlines()[-1]
+    if first == "WINNER: A" and second == "WINNER: B": return "x"
+    if first == "WINNER: B" and second == "WINNER: A": return "y"
+    return "tie"   # disagreement after swapping = position bias, count as tie</code></pre></div>
+<div class="box oops"><h4>Common mistakes</h4><ul>
+<li>Trusting a judge you never compared with human labels.</li>
+<li>1–10 scores. A score of 7 means different things on different days. Use binary or pairwise.</li>
+<li>Using the same model to generate and judge, then celebrating the result.</li>
+</ul></div>
+<p class="src">Sources: <a href="https://eugeneyan.com/writing/llm-patterns/">Eugene Yan, Patterns (Vicuna, G-Eval, self-preference)</a> · <a href="https://oreilly.com/radar/what-we-learned-from-a-year-of-building-with-llms-part-i/">Applied-LLMs part I</a> · <a href="https://hamel.dev/blog/posts/evals/">Hamel Husain</a></p>
+</article>
+
+<!-- L19 -->
+<article class="lesson" id="agentevals">
+<div class="lhead"><span class="lnum">Lesson 19</span><h3>Evaluating agents</h3></div>
+<p>Agents are harder to test: they take many steps, use tools, and can reach the right answer by different routes. Anthropic's "Demystifying evals for AI agents" gives the vocabulary:</p>
+<div class="tw"><table class="stack"><thead><tr><th>Word</th><th>Plain meaning</th></tr></thead><tbody>
+<tr><td>Task</td><td>One test problem with clear success criteria</td></tr>
+<tr><td>Trial</td><td>One attempt at a task (run several; outputs vary)</td></tr>
+<tr><td>Grader</td><td>The thing that scores: code, a model or a human</td></tr>
+<tr><td>Transcript (trace)</td><td>Everything the agent did and saw in a trial</td></tr>
+<tr><td>Outcome</td><td>The final state of the world (was the file fixed? the booking made?)</td></tr>
+<tr><td>Eval harness vs agent harness</td><td>The test rig that runs tasks vs the system that runs the agent</td></tr>
+</tbody></table></div>
+<h4>pass@k vs pass^k: the most useful idea here</h4>
+<p><b>pass@k</b> = chance at least one of k tries succeeds (good when a human picks the best). <b>pass^k</b> = chance <em>all</em> k tries succeed (what a user feels when they rely on it every time). If one try succeeds 75% of the time, pass^3 = 0.75 × 0.75 × 0.75 ≈ <b>42%</b>.</p>
+<div class="ba"><div class="barow"><div><h4>Same agent, 75% per try</h4><p>Reliability falls fast when users expect success every time.</p></div>
+<div class="bars"><div class="bar"><span>pass@1</span><i class="n" style="width:75%">75%</i></div><div class="bar"><span>pass@3</span><i class="n" style="width:98%">≈ 98%</i></div><div class="bar"><span>pass^3</span><i class="o" style="width:42%">≈ 42%</i></div></div></div></div>
+<div class="box how"><h4>Practical rules from the post</h4><ul>
+<li><b>Grade outcomes</b>, not a rigid sequence of tool calls; agents find valid creative paths.</li>
+<li><b>Capability evals</b> (can it do hard new things? low pass rates expected) vs <b>regression evals</b> (did we break what worked? should stay near 100%). Tasks "graduate" from capability to regression.</li>
+<li>A task with near 0% pass across many trials is usually a <b>broken task</b>, not a dumb agent. Check it.</li>
+<li>Isolate trials (fresh environment each time) so one run can't leak into another.</li>
+<li><b>Read transcripts.</b> Failures should "seem fair"; if not, the grader or task is wrong.</li>
+<li>By domain: coding → run tests; conversation → a simulated user; research → check claims are grounded in sources; computer use → check the final app state.</li>
+<li><b>Swiss cheese model</b>: no single layer catches everything. Combine automated evals, production monitoring, A/B tests, user feedback and human transcript review.</li>
+</ul></div>
+<div class="grid2">
+<div class="box an"><h4>Everyday picture</h4><p>A driving test checks that you arrived safely and legally, not that you took the examiner's favourite route. And you need to pass every day you drive, not once in three tries.</p></div>
+<div class="box mn"><h4>Memory trick</h4><p><b>"At-least-once vs every-time."</b> pass@k is at least once; pass^k is every time.</p></div>
+</div>
+<div class="check"><h4>Check yourself</h4>
+<details><summary>Your agent passes a task 90% of the time. What's pass^5?</summary><div>0.9 to the 5th power ≈ 59%. One in four users who use it 5 times will see a failure.</div></details>
+</div>
+<p class="src">Sources: <a href="https://anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic, Demystifying evals for AI agents</a> · <a href="https://huyenchip.com/2025/01/07/agents.html">Chip Huyen, Agents (failure modes)</a> · <a href="https://developers.openai.com/learn/evals">OpenAI evals resources</a></p>
+</article>
+</div>
+</section>
