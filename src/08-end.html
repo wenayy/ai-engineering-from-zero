@@ -144,6 +144,11 @@
 
 <script>
 {
+  // On the hosted site the concept map sits next to this page.
+  if (/pages\.dev$/.test(location.hostname)) {
+    var ml = document.getElementById('map-link');
+    if (ml) { ml.href = 'map.html'; ml.removeAttribute('target'); }
+  }
   document.querySelectorAll('.cp').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var code = btn.closest('.code').querySelector('code').innerText;
