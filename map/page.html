@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI engineering concept map</title>
+<meta name="claude:search" content="A visual map of every core concept in production AI engineering: LLM basics, search and RAG, agents, evals, cost and safety, and agent harness design. One big diagram follows a single question through guardrails, router, cache, hybrid search, the context window, the LLM tool loop, traces and evals. Click any box or chip to see its plain-English meaning, a memory trick, a measured number and related ideas. Dark navy study map with small diagrams and before-and-after bars, like a subway map for an AI engineering course.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121d47;--panel2:#18265a;--ink:#eef1ff;--mute:#b3bce3;--line:#2b3b7c;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c;--f:#8a9bff;--s:#4fc1c6;--a:#f7e463;--e:#ff7a62;--p:#ffa94d;--h:#ff8fc8}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Red Hat Text",system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+a{color:var(--teal);text-underline-offset:3px}
+a:hover{color:var(--yel)}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+h1,h2,h3,h4,h5{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0 0 .45em}
+h1{font-size:clamp(34px,5.4vw,52px);font-weight:800}
+h2{font-size:clamp(27px,3.8vw,40px);font-weight:800}
+h4{font-size:18px;font-weight:600}
+h5{font-size:14px;font-weight:600;margin:0 0 6px;color:var(--mute)}
+p{margin:0 0 .8em;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:#0e1a40}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.lead{font-size:18.5px;color:var(--mute)}
+nav.top{position:sticky;top:0;z-index:5;background:rgba(11,20,51,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.scroll{overflow-x:auto;display:flex;gap:6px;white-space:nowrap;padding:10px max(5vw,16px);scrollbar-width:none}
+.scroll a{flex:none;padding:8px 13px;border-radius:999px;background:var(--panel);text-decoration:none;color:var(--ink);font-size:14.5px}
+.scroll a:hover{background:var(--panel2);color:var(--yel)}
+.head{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.head p{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+/* hero diagram */
+.fig{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px}
+.fig .sc{overflow-x:auto}
+#flow{display:block;width:100%;min-width:780px;height:auto}
+figcaption{font-size:14px;color:var(--mute);padding:10px 6px 2px}
+svg text{fill:var(--ink);font-family:"Red Hat Text",system-ui,sans-serif}
+.t1{font:600 14px "Red Hat Display",system-ui,sans-serif}
+.t2{font-size:11.5px;fill:var(--mute)}
+.t3{font-size:11.5px;fill:var(--mute)}
+.t4{font-size:12.5px}
+.ln{font:600 12.5px "Red Hat Display",system-ui,sans-serif;fill:var(--teal)}
+svg .y{fill:var(--yel)}svg .o{fill:var(--p)}svg .g{fill:var(--teal)}
+.ed{fill:none;stroke:#7f8bbd;stroke-width:1.6}
+.nd{cursor:pointer;outline:none}
+.nd rect{transition:stroke-width .15s,filter .15s}
+.nd:hover rect,.nd:focus-visible rect,.nd.on rect{stroke-width:3.2;filter:drop-shadow(0 0 6px rgba(247,228,99,.45))}
+.nd:focus-visible rect{stroke:var(--yel)}
+.nd.off{cursor:default}.nd.off rect{filter:none!important;stroke-width:2!important}
+/* concept map */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+input#q{font:16px "Red Hat Text",system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-height:46px;width:min(100%,360px)}
+input#q::placeholder{color:#8f99c7}
+#count{font-size:14px;color:var(--mute)}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:14px}
+.grp{background:var(--panel);border-radius:16px;padding:16px;border-top:5px solid var(--c)}
+.grp h3{font:800 21px "Red Hat Display",system-ui,sans-serif;margin:0 0 2px;color:var(--c)}
+.grp p{font-size:14px;color:var(--mute);margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font:15px "Red Hat Text",system-ui,sans-serif;color:var(--ink);background:var(--panel2);border:1.5px solid transparent;border-radius:999px;padding:8px 13px;min-height:40px;cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--c)}
+.chip.dim{opacity:.28}
+.chip.link{border-color:var(--c);background:#22336f}
+.chip.sel{background:var(--c);color:#0b1433;font-weight:600}
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.gc{background:var(--panel);border-radius:16px;padding:16px;display:flex;flex-direction:column}
+.gc h4{margin-bottom:10px}
+.cl{all:unset;cursor:pointer;color:var(--ink);font:600 18px "Red Hat Display",system-ui,sans-serif;line-height:1.15}
+.cl:hover{color:var(--yel)}.cl:focus-visible{outline:3px solid var(--yel);outline-offset:3px;border-radius:4px}
+.gv{flex:1;margin-bottom:10px}
+.gv svg{display:block;width:100%;height:auto;max-height:200px}
+.gc p{margin:0}
+.q{font-size:15px;color:var(--mute);margin-bottom:8px}
+.bars{display:grid;gap:8px}
+.br{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.bl{color:var(--mute)}
+.br b{font-weight:600;font-size:14px}
+.bt{display:block;height:14px;background:#0b1433;border-radius:99px;overflow:hidden}
+.bt i{display:block;height:100%;border-radius:99px;min-width:3px}
+i.b{background:var(--f)}i.m{background:#56628f}i.g{background:var(--teal)}i.r{background:var(--red)}i.o{background:var(--p)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two .br{grid-template-columns:3.4em minmax(0,1fr) auto}
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;color:var(--mute);margin:6px 0 0}
+.rrf{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:10px;font-size:14px}
+.rrf ol{margin:0;padding-left:1.2em}.rrf li{margin:.15em 0}
+.rrf .w{background:var(--panel2);border-radius:10px;padding:8px 10px}
+.rrf b{color:var(--yel);font-weight:600}
+@media(max-width:520px){.rrf{grid-template-columns:1fr 1fr}.rrf .w{grid-column:1/-1}}
+/* wins */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:22px}
+.tile{background:var(--panel);border-radius:14px;padding:14px}
+.tile b{display:block;font:800 clamp(28px,3vw,36px)/1 "Red Hat Display",system-ui,sans-serif;color:var(--teal);margin-bottom:6px}
+.tile span{display:block;font-size:14.5px}
+.tile small{color:var(--mute);font-size:13px}
+.wins{display:grid;gap:4px}
+.wr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) 4.2em;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.wt b{display:block;font-weight:600;font-size:15.5px}
+.wt span{font-size:13.5px;color:var(--mute)}
+.wb{display:grid;grid-template-columns:minmax(0,1fr) 5.4em;gap:4px 10px;align-items:center}
+.wb em{font-style:normal;font-size:13.5px;color:var(--mute)}
+.wb em.a{color:var(--ink);font-weight:600}
+.wp{font:800 20px "Red Hat Display",system-ui,sans-serif;text-align:right;color:var(--teal)}
+@media(max-width:640px){.wr{grid-template-columns:minmax(0,1fr) 3.8em}.wb{grid-column:1/-1;grid-row:2}.wp{grid-row:1;grid-column:2}}
+/* hooks */
+.hooks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.hk{background:var(--panel);border-radius:14px;padding:16px}
+.hk span{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.hk b{font:800 19px/1.25 "Red Hat Display",system-ui,sans-serif;color:var(--yel)}
+footer{font-size:14px;color:var(--mute)}
+/* detail panel */
+#panel{position:fixed;z-index:20;right:0;top:0;bottom:0;width:min(400px,100%);background:#0f1a44;border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(0,0,0,.45);padding:20px 20px 28px;overflow-y:auto;transform:translateX(105%);transition:transform .22s ease;visibility:hidden}
+#panel.open{transform:none;visibility:visible}
+@media(max-width:700px){#panel{top:auto;width:100%;max-height:78vh;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(105%)}}
+#panel .x{float:right;font:600 15px "Red Hat Text",system-ui,sans-serif;color:var(--ink);background:var(--panel2);border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+#pg{font-size:14px;font-weight:600;color:var(--c);margin:4px 0 8px}
+#pn{font-size:27px;font-weight:800;margin:0 0 12px;outline:none}
+#panel h5{margin-top:16px}
+#ph{background:var(--panel2);border-radius:12px;padding:12px 14px;color:var(--yel);font-weight:600}
+#pnum{background:#0f3a4a;border-radius:12px;padding:12px 14px}
+#pl .chip{font-size:14px;min-height:38px}
+#pa{display:inline-block;margin-top:18px;font-weight:600}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Sections"><div class="scroll">
+<a href="#flow-sec">One request, start to finish</a><a href="#map">All 66 concepts</a><a href="#see">See them work</a><a href="#wins">Measured wins</a><a href="#hooks">Memory hooks</a><a id="guide-link" href="https://claude.ai/artifact/Xtd9d2LBiRt8PgU42UcEs9" target="_blank" rel="noopener">Open the full guide</a>
+</div></nav>
+
+<header class="band" id="flow-sec"><div class="wrap">
+<div class="head"><div>
+<h1>AI engineering, on one map</h1>
+<p class="lead">Follow one question through a real AI product. Every box is a concept from your guide: tap it to see what it means, a memory trick and the number that proves it.</p>
+</div>
+<div class="legend"><span style="--c:var(--f)">Foundations</span><span style="--c:var(--s)">Search and RAG</span><span style="--c:var(--a)">Agents</span><span style="--c:var(--e)">Evals</span><span style="--c:var(--p)">Production</span></div>
+</div>
+<figure class="fig"><div class="sc">
+%%HERO%%
+</div><figcaption>Read it left to right along the top, then down. A question passes the guardrail, the router and the answer cache. On a cache miss, search fills the desk (the context window), the LLM works in a tool loop, and the output guardrail checks the draft. Every run is traced, evals grade it, and what you learn flows back into chunks, prompts and tools. On a phone, swipe the diagram sideways.</figcaption></figure>
+</div></header>
+
+<section class="band alt" id="map"><div class="wrap">
+<div class="head"><div><h2>All 66 concepts, grouped</h2><p class="mute">Tap a concept: its card opens, and the ideas it connects to light up.</p></div></div>
+<div class="tools"><label for="q" class="small mute">Find a concept</label><input id="q" type="search" placeholder="Try cache, agent or RRF" autocomplete="off"><span id="count" aria-live="polite"></span></div>
+<div class="map" id="mapgrid"></div>
+</div></section>
+
+<section class="band" id="see"><div class="wrap">
+<div class="head"><div><h2>See them work</h2><p class="mute">The mechanism behind the ideas interviewers ask about most. Tap a title for its full card.</p></div></div>
+<div class="gal">
+%%GALLERY%%
+</div>
+</div></section>
+
+<section class="band alt" id="wins"><div class="wrap">
+<div class="head"><div><h2>What each idea bought, in numbers</h2><p class="mute">Grey is before, colour is after. These are the publishers’ own tests on their own data: strong hints, so measure on yours.</p></div></div>
+<div class="tiles">%%TILES%%</div>
+<div class="wins">
+%%WINS%%
+</div>
+</div></section>
+
+<section class="band" id="hooks"><div class="wrap">
+<div class="head"><div><h2>Six lines to remember it all</h2><p class="mute">Say these out loud before an interview. Each one is a checklist in a single breath.</p></div></div>
+<div class="hooks">%%HOOKS%%</div>
+</div></section>
+
+<footer class="band alt"><div class="wrap">
+<p>Built from the lessons in <a class="guide" href="https://claude.ai/artifact/Xtd9d2LBiRt8PgU42UcEs9" target="_blank" rel="noopener">AI engineering from zero</a>: Anthropic, OpenAI and Perplexity engineering posts, plus Hamel Husain, Eugene Yan, Jason Liu, Simon Willison, Chip Huyen and Lilian Weng. Numbers carry their source.</p>
+</div></footer>
+
+<aside id="panel" aria-labelledby="pn" role="dialog" aria-modal="false">
+<button class="x" id="px" type="button">Close</button>
+<p id="pg"></p>
+<h2 id="pn" tabindex="-1"></h2>
+<p id="pp"></p>
+<h5>Memory trick</h5><p id="ph"></p>
+<div id="pnw"><h5>The number</h5><p id="pnum"></p></div>
+<h5>Connects to</h5><div class="chips" id="pl"></div>
+<a id="pa" href="#" target="_blank" rel="noopener">Read the full lesson</a>
+</aside>
+
+<script>
+%%DATA%%
+{
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const GUIDE = /pages\.dev$/.test(location.hostname) ? 'index.html' : 'https://claude.ai/artifact/Xtd9d2LBiRt8PgU42UcEs9';
+  $$('a.guide, #guide-link').forEach(a => a.href = GUIDE);
+  const byId = Object.fromEntries(C.map(c => [c[0], c]));
+  // links go both ways
+  const rel = {};
+  C.forEach(c => { rel[c[0]] = rel[c[0]] || new Set(); c[6].forEach(l => { rel[c[0]].add(l); (rel[l] = rel[l] || new Set()).add(c[0]); }); });
+  const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const grid = $('#mapgrid');
+  grid.innerHTML = Object.entries(GROUPS).map(([g, [name, sub]]) =>
+    `<div class="grp" style="--c:var(--${g})"><h3>${esc(name)}</h3><p>${esc(sub)}</p><div class="chips">` +
+    C.filter(c => c[1] === g).map(c => `<button type="button" class="chip" data-id="${c[0]}" style="--c:var(--${g})">${esc(c[2])}</button>`).join('') +
+    `</div></div>`).join('');
+  const panel = $('#panel');
+  let current = null, opener = null;
+  function mark(id) {
+    $$('#mapgrid .chip').forEach(ch => {
+      const i = ch.dataset.id;
+      ch.classList.toggle('sel', i === id);
+      ch.classList.toggle('link', !!id && i !== id && rel[id].has(i));
+    });
+    $$('.nd').forEach(n => n.classList.toggle('on', n.dataset.id === id));
+  }
+  function open(id, from) {
+    const c = byId[id]; if (!c) return;
+    current = id; if (from) opener = from;
+    const [ , g, name, plain, hook, num, , lesson] = c;
+    panel.style.setProperty('--c', `var(--${g})`);
+    $('#pg').textContent = GROUPS[g][0];
+    $('#pn').textContent = name;
+    $('#pp').textContent = plain;
+    $('#ph').textContent = hook;
+    $('#pnw').hidden = !num;
+    $('#pnum').textContent = num;
+    $('#pl').innerHTML = [...rel[id]].filter(i => byId[i]).map(i => `<button type="button" class="chip" data-id="${i}" style="--c:var(--${byId[i][1]})">${esc(byId[i][2])}</button>`).join('');
+    $('#pa').href = GUIDE + '#' + lesson;
+    panel.classList.add('open');
+    mark(id);
+    $('#pn').focus({preventScroll: true});
+  }
+  function close() {
+    panel.classList.remove('open'); current = null; mark(null);
+    if (opener && document.contains(opener)) opener.focus({preventScroll: true});
+  }
+  document.addEventListener('click', ev => {
+    const t = ev.target.closest('[data-id]');
+    if (t && !t.classList.contains('off')) { open(t.dataset.id, panel.contains(t) ? null : t); return; }
+    if (panel.classList.contains('open') && !panel.contains(ev.target)) close();
+  });
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape' && panel.classList.contains('open')) close();
+    const t = ev.target.closest && ev.target.closest('.nd[data-id]');
+    if (t && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); open(t.dataset.id, t); }
+  });
+  $('#px').addEventListener('click', ev => { ev.stopPropagation(); close(); });
+  const q = $('#q'), count = $('#count');
+  function filter() {
+    const r = q.value.trim().toLowerCase(), s = r.length > 4 ? r.replace(/(ing|es|e|s)$/, "") : r;
+    let n = 0;
+    $$('#mapgrid .chip').forEach(ch => {
+      const c = byId[ch.dataset.id];
+      const hit = !s || (c[2] + ' ' + c[3] + ' ' + c[4]).toLowerCase().includes(s);
+      ch.classList.toggle('dim', !hit); if (hit) n++;
+    });
+    count.textContent = s ? `${n} of ${C.length} match` : `${C.length} concepts`;
+  }
+  q.addEventListener('input', filter); filter();
+  addEventListener('claude:export', ev => ev.detail.setRows('#mapgrid', C.map(c => ({Group: GROUPS[c[1]][0], Concept: c[2], Meaning: c[3], 'Memory trick': c[4], Number: c[5], 'Connects to': [...rel[c[0]]].map(i => byId[i][2]).join(', ')}))));
+}
+</script>
+</body>
+</html>

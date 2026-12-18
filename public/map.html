@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI engineering concept map</title>
+<meta name="claude:search" content="A visual map of every core concept in production AI engineering: LLM basics, search and RAG, agents, evals, cost and safety, and agent harness design. One big diagram follows a single question through guardrails, router, cache, hybrid search, the context window, the LLM tool loop, traces and evals. Click any box or chip to see its plain-English meaning, a memory trick, a measured number and related ideas. Dark navy study map with small diagrams and before-and-after bars, like a subway map for an AI engineering course.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121d47;--panel2:#18265a;--ink:#eef1ff;--mute:#b3bce3;--line:#2b3b7c;--teal:#4fc1c6;--yel:#f7e463;--red:#e8452c;--f:#8a9bff;--s:#4fc1c6;--a:#f7e463;--e:#ff7a62;--p:#ffa94d;--h:#ff8fc8}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Red Hat Text",system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+a{color:var(--teal);text-underline-offset:3px}
+a:hover{color:var(--yel)}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+h1,h2,h3,h4,h5{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;margin:0 0 .45em}
+h1{font-size:clamp(34px,5.4vw,52px);font-weight:800}
+h2{font-size:clamp(27px,3.8vw,40px);font-weight:800}
+h4{font-size:18px;font-weight:600}
+h5{font-size:14px;font-weight:600;margin:0 0 6px;color:var(--mute)}
+p{margin:0 0 .8em;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:#0e1a40}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.lead{font-size:18.5px;color:var(--mute)}
+nav.top{position:sticky;top:0;z-index:5;background:rgba(11,20,51,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.scroll{overflow-x:auto;display:flex;gap:6px;white-space:nowrap;padding:10px max(5vw,16px);scrollbar-width:none}
+.scroll a{flex:none;padding:8px 13px;border-radius:999px;background:var(--panel);text-decoration:none;color:var(--ink);font-size:14.5px}
+.scroll a:hover{background:var(--panel2);color:var(--yel)}
+.head{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.head p{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mute)}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+/* hero diagram */
+.fig{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px}
+.fig .sc{overflow-x:auto}
+#flow{display:block;width:100%;min-width:780px;height:auto}
+figcaption{font-size:14px;color:var(--mute);padding:10px 6px 2px}
+svg text{fill:var(--ink);font-family:"Red Hat Text",system-ui,sans-serif}
+.t1{font:600 14px "Red Hat Display",system-ui,sans-serif}
+.t2{font-size:11.5px;fill:var(--mute)}
+.t3{font-size:11.5px;fill:var(--mute)}
+.t4{font-size:12.5px}
+.ln{font:600 12.5px "Red Hat Display",system-ui,sans-serif;fill:var(--teal)}
+svg .y{fill:var(--yel)}svg .o{fill:var(--p)}svg .g{fill:var(--teal)}
+.ed{fill:none;stroke:#7f8bbd;stroke-width:1.6}
+.nd{cursor:pointer;outline:none}
+.nd rect{transition:stroke-width .15s,filter .15s}
+.nd:hover rect,.nd:focus-visible rect,.nd.on rect{stroke-width:3.2;filter:drop-shadow(0 0 6px rgba(247,228,99,.45))}
+.nd:focus-visible rect{stroke:var(--yel)}
+.nd.off{cursor:default}.nd.off rect{filter:none!important;stroke-width:2!important}
+/* concept map */
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+input#q{font:16px "Red Hat Text",system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-height:46px;width:min(100%,360px)}
+input#q::placeholder{color:#8f99c7}
+#count{font-size:14px;color:var(--mute)}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:14px}
+.grp{background:var(--panel);border-radius:16px;padding:16px;border-top:5px solid var(--c)}
+.grp h3{font:800 21px "Red Hat Display",system-ui,sans-serif;margin:0 0 2px;color:var(--c)}
+.grp p{font-size:14px;color:var(--mute);margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{font:15px "Red Hat Text",system-ui,sans-serif;color:var(--ink);background:var(--panel2);border:1.5px solid transparent;border-radius:999px;padding:8px 13px;min-height:40px;cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--c)}
+.chip.dim{opacity:.28}
+.chip.link{border-color:var(--c);background:#22336f}
+.chip.sel{background:var(--c);color:#0b1433;font-weight:600}
+/* gallery */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.gc{background:var(--panel);border-radius:16px;padding:16px;display:flex;flex-direction:column}
+.gc h4{margin-bottom:10px}
+.cl{all:unset;cursor:pointer;color:var(--ink);font:600 18px "Red Hat Display",system-ui,sans-serif;line-height:1.15}
+.cl:hover{color:var(--yel)}.cl:focus-visible{outline:3px solid var(--yel);outline-offset:3px;border-radius:4px}
+.gv{flex:1;margin-bottom:10px}
+.gv svg{display:block;width:100%;height:auto;max-height:200px}
+.gc p{margin:0}
+.q{font-size:15px;color:var(--mute);margin-bottom:8px}
+.bars{display:grid;gap:8px}
+.br{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.bl{color:var(--mute)}
+.br b{font-weight:600;font-size:14px}
+.bt{display:block;height:14px;background:#0b1433;border-radius:99px;overflow:hidden}
+.bt i{display:block;height:100%;border-radius:99px;min-width:3px}
+i.b{background:var(--f)}i.m{background:#56628f}i.g{background:var(--teal)}i.r{background:var(--red)}i.o{background:var(--p)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two .br{grid-template-columns:3.4em minmax(0,1fr) auto}
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;color:var(--mute);margin:6px 0 0}
+.rrf{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:10px;font-size:14px}
+.rrf ol{margin:0;padding-left:1.2em}.rrf li{margin:.15em 0}
+.rrf .w{background:var(--panel2);border-radius:10px;padding:8px 10px}
+.rrf b{color:var(--yel);font-weight:600}
+@media(max-width:520px){.rrf{grid-template-columns:1fr 1fr}.rrf .w{grid-column:1/-1}}
+/* wins */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:22px}
+.tile{background:var(--panel);border-radius:14px;padding:14px}
+.tile b{display:block;font:800 clamp(28px,3vw,36px)/1 "Red Hat Display",system-ui,sans-serif;color:var(--teal);margin-bottom:6px}
+.tile span{display:block;font-size:14.5px}
+.tile small{color:var(--mute);font-size:13px}
+.wins{display:grid;gap:4px}
+.wr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) 4.2em;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.wt b{display:block;font-weight:600;font-size:15.5px}
+.wt span{font-size:13.5px;color:var(--mute)}
+.wb{display:grid;grid-template-columns:minmax(0,1fr) 5.4em;gap:4px 10px;align-items:center}
+.wb em{font-style:normal;font-size:13.5px;color:var(--mute)}
+.wb em.a{color:var(--ink);font-weight:600}
+.wp{font:800 20px "Red Hat Display",system-ui,sans-serif;text-align:right;color:var(--teal)}
+@media(max-width:640px){.wr{grid-template-columns:minmax(0,1fr) 3.8em}.wb{grid-column:1/-1;grid-row:2}.wp{grid-row:1;grid-column:2}}
+/* hooks */
+.hooks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.hk{background:var(--panel);border-radius:14px;padding:16px}
+.hk span{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.hk b{font:800 19px/1.25 "Red Hat Display",system-ui,sans-serif;color:var(--yel)}
+footer{font-size:14px;color:var(--mute)}
+/* detail panel */
+#panel{position:fixed;z-index:20;right:0;top:0;bottom:0;width:min(400px,100%);background:#0f1a44;border-left:1px solid var(--line);box-shadow:-12px 0 40px rgba(0,0,0,.45);padding:20px 20px 28px;overflow-y:auto;transform:translateX(105%);transition:transform .22s ease;visibility:hidden}
+#panel.open{transform:none;visibility:visible}
+@media(max-width:700px){#panel{top:auto;width:100%;max-height:78vh;border-left:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;transform:translateY(105%)}}
+#panel .x{float:right;font:600 15px "Red Hat Text",system-ui,sans-serif;color:var(--ink);background:var(--panel2);border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+#pg{font-size:14px;font-weight:600;color:var(--c);margin:4px 0 8px}
+#pn{font-size:27px;font-weight:800;margin:0 0 12px;outline:none}
+#panel h5{margin-top:16px}
+#ph{background:var(--panel2);border-radius:12px;padding:12px 14px;color:var(--yel);font-weight:600}
+#pnum{background:#0f3a4a;border-radius:12px;padding:12px 14px}
+#pl .chip{font-size:14px;min-height:38px}
+#pa{display:inline-block;margin-top:18px;font-weight:600}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Sections"><div class="scroll">
+<a href="#flow-sec">One request, start to finish</a><a href="#map">All 66 concepts</a><a href="#see">See them work</a><a href="#wins">Measured wins</a><a href="#hooks">Memory hooks</a><a id="guide-link" href="https://claude.ai/artifact/Xtd9d2LBiRt8PgU42UcEs9" target="_blank" rel="noopener">Open the full guide</a>
+</div></nav>
+
+<header class="band" id="flow-sec"><div class="wrap">
+<div class="head"><div>
+<h1>AI engineering, on one map</h1>
+<p class="lead">Follow one question through a real AI product. Every box is a concept from your guide: tap it to see what it means, a memory trick and the number that proves it.</p>
+</div>
+<div class="legend"><span style="--c:var(--f)">Foundations</span><span style="--c:var(--s)">Search and RAG</span><span style="--c:var(--a)">Agents</span><span style="--c:var(--e)">Evals</span><span style="--c:var(--p)">Production</span></div>
+</div>
+<figure class="fig"><div class="sc">
+<svg id="flow" viewBox="0 0 1200 540" role="img" aria-label="How one question moves through a production AI system: guardrails, router, cache, hybrid retrieval, the context window, the LLM and its tool loop, then traces and evals that feed fixes back.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3bce3"/></marker></defs>
+<text x="190" y="140" class="ln">Search: finding the right pages</text>
+<text x="20" y="332" class="ln">Before any question: indexing</text>
+<text x="560" y="446" class="ln">After the answer: learn and improve</text>
+<g class="nd" data-id="agent" tabindex="0" role="button" aria-label="Agent loop: open its meaning"><rect x="920" y="150" width="258" height="236" rx="14" fill="none" stroke="#f7e463" stroke-dasharray="6 5" stroke-width="1.5"/><text x="1049" y="380" text-anchor="middle" class="t3 y">agent loop: act, observe, repeat</text></g>
+<polyline points="150,62 190,62" class="ed" marker-end="url(#ah)"/>
+<polyline points="330,62 370,62" class="ed" marker-end="url(#ah)"/>
+<polyline points="510,62 550,62" class="ed" marker-end="url(#ah)"/>
+<polyline points="620,30 620,14 1120,14 1120,30" class="ed" marker-end="url(#ah)"/><text x="870" y="10" text-anchor="middle" class="t3">hit: reuse the saved answer</text>
+<polyline points="1030,62 1060,62" class="ed" marker-end="url(#ah)"/>
+<polyline points="85,94 85,190" class="ed" marker-end="url(#ah)"/><text x="91" y="172" text-anchor="start" class="t3">question</text>
+<polyline points="150,206 170,206 170,178 190,178" class="ed" marker-end="url(#ah)"/>
+<polyline points="150,230 170,230 170,258 190,258" class="ed" marker-end="url(#ah)"/>
+<polyline points="330,178 350,178 350,206 370,206" class="ed" marker-end="url(#ah)"/>
+<polyline points="330,258 350,258 350,230 370,230" class="ed" marker-end="url(#ah)"/>
+<polyline points="510,218 550,218" class="ed" marker-end="url(#ah)"/>
+<polyline points="690,218 730,218" class="ed" marker-end="url(#ah)"/>
+<polyline points="620,94 620,115 815,115 815,130" class="ed" marker-end="url(#ah)"/><text x="626" y="110" text-anchor="start" class="t3">miss</text>
+<polyline points="130,366 150,366" class="ed" marker-end="url(#ah)"/>
+<polyline points="270,366 290,366" class="ed" marker-end="url(#ah)"/>
+<polyline points="440,366 460,366" class="ed" marker-end="url(#ah)"/>
+<polyline points="535,340 535,312 260,312 260,286" class="ed" marker-end="url(#ah)"/><text x="398" y="306" text-anchor="middle" class="t3">fills the indexes</text>
+<polyline points="900,212 950,212" class="ed" marker-end="url(#ah)"/>
+<polyline points="980,250 980,300" class="ed" marker-end="url(#ah)"/><text x="974" y="280" text-anchor="end" class="t3">tool call</text>
+<polyline points="1010,300 1010,250" class="ed" marker-end="url(#ah)"/><text x="1016" y="280" text-anchor="start" class="t3">result</text>
+<polyline points="1075,250 1110,300" class="ed" marker-end="url(#ah)"/>
+<polyline points="1000,175 1000,94" class="ed" marker-end="url(#ah)"/><text x="1006" y="140" text-anchor="start" class="t3">draft answer</text>
+<polyline points="1180,62 1192,62 1192,492 1130,492" class="ed" marker-end="url(#ah)"/><text x="1184" y="440" text-anchor="end" class="t3">log every run</text>
+<polyline points="990,492 950,492" class="ed" marker-end="url(#ah)"/>
+<polyline points="560,492 510,492" class="ed" marker-end="url(#ah)"/>
+<polyline points="340,492 75,492 75,392" class="ed" marker-end="url(#ah)"/><text x="85" y="512" text-anchor="start" class="t3">data flywheel: fixes flow back</text>
+<g class="nd" data-id="context" tabindex="0" role="button" aria-label="Context window: open its meaning"><rect x="730" y="130" width="170" height="250" rx="12" fill="#18265a" stroke="#8a9bff" stroke-width="2"/><text x="815" y="152" text-anchor="middle" class="t1">The desk</text><text x="815" y="167" text-anchor="middle" class="t2">context window</text></g>
+<g class="nd" data-id="sysprompt" tabindex="0" role="button" aria-label="System prompt: open its meaning"><rect x="742" y="178" width="146" height="28" rx="7" fill="#121d47" stroke="#2b3b7c"/><text x="815" y="196" text-anchor="middle" class="t4">System prompt</text></g>
+<g class="nd" data-id="fewshot" tabindex="0" role="button" aria-label="Examples: open its meaning"><rect x="742" y="211" width="146" height="28" rx="7" fill="#121d47" stroke="#2b3b7c"/><text x="815" y="229" text-anchor="middle" class="t4">Examples</text></g>
+<g class="nd" data-id="rag" tabindex="0" role="button" aria-label="Retrieved chunks: open its meaning"><rect x="742" y="244" width="146" height="28" rx="7" fill="#121d47" stroke="#2b3b7c"/><text x="815" y="262" text-anchor="middle" class="t4">Retrieved chunks</text></g>
+<g class="nd" data-id="tooldesign" tabindex="0" role="button" aria-label="Tool definitions: open its meaning"><rect x="742" y="277" width="146" height="28" rx="7" fill="#121d47" stroke="#2b3b7c"/><text x="815" y="295" text-anchor="middle" class="t4">Tool definitions</text></g>
+<g class="nd" data-id="compaction" tabindex="0" role="button" aria-label="Notes and memory: open its meaning"><rect x="742" y="310" width="146" height="28" rx="7" fill="#121d47" stroke="#2b3b7c"/><text x="815" y="328" text-anchor="middle" class="t4">Notes and memory</text></g>
+<g class="nd" data-id="caching" tabindex="0" role="button" aria-label="Prompt caching: open its meaning"><text x="815" y="355" text-anchor="middle" class="t3 o">frozen start = prompt cache</text></g>
+<g class="nd" data-id="eval" tabindex="0" role="button" aria-label="Evals: open their meaning"><rect x="560" y="455" width="390" height="74" rx="12" fill="#18265a" stroke="#ff7a62" stroke-width="2"/><text x="575" y="474" class="t1">Evals</text></g>
+<g class="nd" data-id="eval" tabindex="0" role="button" aria-label="Code checks: open its meaning"><rect x="575" y="484" width="115" height="34" rx="8" fill="#121d47" stroke="#2b3b7c"/><text x="632.5" y="506" text-anchor="middle" class="t4">Code checks</text></g>
+<g class="nd" data-id="judge" tabindex="0" role="button" aria-label="LLM-as-judge: open its meaning"><rect x="700" y="484" width="115" height="34" rx="8" fill="#121d47" stroke="#2b3b7c"/><text x="757.5" y="506" text-anchor="middle" class="t4">LLM-as-judge</text></g>
+<g class="nd" data-id="passk" tabindex="0" role="button" aria-label="pass^k: open its meaning"><rect x="825" y="484" width="115" height="34" rx="8" fill="#121d47" stroke="#2b3b7c"/><text x="882.5" y="506" text-anchor="middle" class="t4">pass^k</text></g>
+<g class="nd off"><rect x="20" y="30" width="130" height="64" rx="10" fill="#121d47" stroke="#b3bce3" stroke-width="2"/><text x="85.0" y="58" text-anchor="middle" class="t1">Your question</text><text x="85.0" y="75" text-anchor="middle" class="t2">someone asks</text></g>
+<g class="nd" data-id="guardrails" tabindex="0" role="button" aria-label="Input guardrail: open its meaning"><rect x="190" y="30" width="140" height="64" rx="10" fill="#121d47" stroke="#ffa94d" stroke-width="2"/><text x="260.0" y="58" text-anchor="middle" class="t1">Input guardrail</text><text x="260.0" y="75" text-anchor="middle" class="t2">block bad input</text></g>
+<g class="nd" data-id="routing" tabindex="0" role="button" aria-label="Model router: open its meaning"><rect x="370" y="30" width="140" height="64" rx="10" fill="#121d47" stroke="#ffa94d" stroke-width="2"/><text x="440.0" y="58" text-anchor="middle" class="t1">Model router</text><text x="440.0" y="75" text-anchor="middle" class="t2">small or big model?</text></g>
+<g class="nd" data-id="semcache" tabindex="0" role="button" aria-label="Answer cache: open its meaning"><rect x="550" y="30" width="140" height="64" rx="10" fill="#121d47" stroke="#ffa94d" stroke-width="2"/><text x="620.0" y="58" text-anchor="middle" class="t1">Answer cache</text><text x="620.0" y="75" text-anchor="middle" class="t2">seen this before?</text></g>
+<g class="nd" data-id="guardrails" tabindex="0" role="button" aria-label="Output guardrail: open its meaning"><rect x="880" y="30" width="150" height="64" rx="10" fill="#121d47" stroke="#ffa94d" stroke-width="2"/><text x="955.0" y="58" text-anchor="middle" class="t1">Output guardrail</text><text x="955.0" y="75" text-anchor="middle" class="t2">check before sending</text></g>
+<g class="nd" data-id="streaming" tabindex="0" role="button" aria-label="Answer: open its meaning"><rect x="1060" y="30" width="120" height="64" rx="10" fill="#121d47" stroke="#ffa94d" stroke-width="2"/><text x="1120.0" y="58" text-anchor="middle" class="t1">Answer</text><text x="1120.0" y="75" text-anchor="middle" class="t2">word by word</text></g>
+<g class="nd" data-id="queryrewrite" tabindex="0" role="button" aria-label="Query rewrite: open its meaning"><rect x="20" y="190" width="130" height="56" rx="10" fill="#121d47" stroke="#4fc1c6" stroke-width="2"/><text x="85.0" y="214" text-anchor="middle" class="t1">Query rewrite</text><text x="85.0" y="231" text-anchor="middle" class="t2">ask it better</text></g>
+<g class="nd" data-id="bm25" tabindex="0" role="button" aria-label="BM25 search: open its meaning"><rect x="190" y="150" width="140" height="56" rx="10" fill="#121d47" stroke="#4fc1c6" stroke-width="2"/><text x="260.0" y="174" text-anchor="middle" class="t1">BM25 search</text><text x="260.0" y="191" text-anchor="middle" class="t2">exact rare words</text></g>
+<g class="nd" data-id="embedding" tabindex="0" role="button" aria-label="Vector search: open its meaning"><rect x="190" y="230" width="140" height="56" rx="10" fill="#121d47" stroke="#4fc1c6" stroke-width="2"/><text x="260.0" y="254" text-anchor="middle" class="t1">Vector search</text><text x="260.0" y="271" text-anchor="middle" class="t2">same meaning</text></g>
+<g class="nd" data-id="rrf" tabindex="0" role="button" aria-label="RRF merge: open its meaning"><rect x="370" y="190" width="140" height="56" rx="10" fill="#121d47" stroke="#4fc1c6" stroke-width="2"/><text x="440.0" y="214" text-anchor="middle" class="t1">RRF merge</text><text x="440.0" y="231" text-anchor="middle" class="t2">1 ÷ (60 + rank)</text></g>
+<g class="nd" data-id="rerank" tabindex="0" role="button" aria-label="Reranker: open its meaning"><rect x="550" y="190" width="140" height="56" rx="10" fill="#121d47" stroke="#4fc1c6" stroke-width="2"/><text x="620.0" y="214" text-anchor="middle" class="t1">Reranker</text><text x="620.0" y="231" text-anchor="middle" class="t2">150 → best 20</text></g>
+<g class="nd off"><rect x="20" y="340" width="110" height="52" rx="10" fill="#121d47" stroke="#b3bce3" stroke-width="2"/><text x="75.0" y="362" text-anchor="middle" class="t1">Documents</text><text x="75.0" y="379" text-anchor="middle" class="t2">your files</text></g>
+<g class="nd" data-id="chunking" tabindex="0" role="button" aria-label="Chunking: open its meaning"><rect x="150" y="340" width="120" height="52" rx="10" fill="#121d47" stroke="#4fc1c6" stroke-width="2"/><text x="210.0" y="362" text-anchor="middle" class="t1">Chunking</text><text x="210.0" y="379" text-anchor="middle" class="t2">one card, one idea</text></g>
+<g class="nd" data-id="contextual" tabindex="0" role="button" aria-label="Contextualize: open its meaning"><rect x="290" y="340" width="150" height="52" rx="10" fill="#121d47" stroke="#4fc1c6" stroke-width="2"/><text x="365.0" y="362" text-anchor="middle" class="t1">Contextualize</text><text x="365.0" y="379" text-anchor="middle" class="t2">label each chunk</text></g>
+<g class="nd" data-id="vectordb" tabindex="0" role="button" aria-label="Embed + index: open its meaning"><rect x="460" y="340" width="150" height="52" rx="10" fill="#121d47" stroke="#4fc1c6" stroke-width="2"/><text x="535.0" y="362" text-anchor="middle" class="t1">Embed + index</text><text x="535.0" y="379" text-anchor="middle" class="t2">vectors and BM25</text></g>
+<g class="nd" data-id="llm" tabindex="0" role="button" aria-label="LLM: open its meaning"><rect x="950" y="175" width="140" height="75" rx="10" fill="#121d47" stroke="#8a9bff" stroke-width="2"/><text x="1020.0" y="208" text-anchor="middle" class="t1">LLM</text><text x="1020.0" y="226" text-anchor="middle" class="t2">guess the next token</text></g>
+<g class="nd" data-id="toolcall" tabindex="0" role="button" aria-label="Tools via MCP: open its meaning"><rect x="930" y="300" width="120" height="60" rx="10" fill="#121d47" stroke="#f7e463" stroke-width="2"/><text x="990.0" y="326" text-anchor="middle" class="t1">Tools via MCP</text><text x="990.0" y="343" text-anchor="middle" class="t2">search, code, APIs</text></g>
+<g class="nd" data-id="multiagent" tabindex="0" role="button" aria-label="Subagents: open its meaning"><rect x="1065" y="300" width="105" height="60" rx="10" fill="#121d47" stroke="#f7e463" stroke-width="2"/><text x="1117.5" y="326" text-anchor="middle" class="t1">Subagents</text><text x="1117.5" y="343" text-anchor="middle" class="t2">own clean desk</text></g>
+<g class="nd" data-id="trace" tabindex="0" role="button" aria-label="Trace: open its meaning"><rect x="990" y="460" width="140" height="64" rx="10" fill="#121d47" stroke="#ff7a62" stroke-width="2"/><text x="1060.0" y="488" text-anchor="middle" class="t1">Trace</text><text x="1060.0" y="505" text-anchor="middle" class="t2">every step logged</text></g>
+<g class="nd" data-id="erroranalysis" tabindex="0" role="button" aria-label="Error analysis: open its meaning"><rect x="340" y="460" width="170" height="64" rx="10" fill="#121d47" stroke="#ff7a62" stroke-width="2"/><text x="425.0" y="488" text-anchor="middle" class="t1">Error analysis</text><text x="425.0" y="505" text-anchor="middle" class="t2">read, tag, count, fix</text></g>
+</svg>
+</div><figcaption>Read it left to right along the top, then down. A question passes the guardrail, the router and the answer cache. On a cache miss, search fills the desk (the context window), the LLM works in a tool loop, and the output guardrail checks the draft. Every run is traced, evals grade it, and what you learn flows back into chunks, prompts and tools. On a phone, swipe the diagram sideways.</figcaption></figure>
+</div></header>
+
+<section class="band alt" id="map"><div class="wrap">
+<div class="head"><div><h2>All 66 concepts, grouped</h2><p class="mute">Tap a concept: its card opens, and the ideas it connects to light up.</p></div></div>
+<div class="tools"><label for="q" class="small mute">Find a concept</label><input id="q" type="search" placeholder="Try cache, agent or RRF" autocomplete="off"><span id="count" aria-live="polite"></span></div>
+<div class="map" id="mapgrid"></div>
+</div></section>
+
+<section class="band" id="see"><div class="wrap">
+<div class="head"><div><h2>See them work</h2><p class="mute">The mechanism behind the ideas interviewers ask about most. Tap a title for its full card.</p></div></div>
+<div class="gal">
+<article class="gc"><h4><button class="cl" data-id="llm">Next-token guessing</button></h4><div class="gv"><p class="q">“The capital of India is” →</p><div class="bars"><div class="br"><span class="bl">“ New”</span><span class="bt"><i class="b" style="width:100.0%"></i></span><b>92%</b></div><div class="br"><span class="bl">“ Delhi”</span><span class="bt"><i class="m" style="width:5.4%"></i></span><b>5%</b></div><div class="br"><span class="bl">“ Mumbai”</span><span class="bt"><i class="m" style="width:1.1%"></i></span><b>1%</b></div></div></div><p class="small mute">The model scores every possible next token, picks one, adds it and guesses again. Example scores from the guide.</p></article>
+<article class="gc"><h4><button class="cl" data-id="context">Lost in the middle</button></h4><div class="gv"><div class="bars"><div class="br"><span class="bl">Answer at the start</span><span class="bt"><i class="b" style="width:100.0%"></i></span><b>75.8%</b></div><div class="br"><span class="bl">Answer in the middle</span><span class="bt"><i class="r" style="width:71.0%"></i></span><b>53.8%</b></div></div></div><p class="small mute">Same model, same 20 documents. Only the answer’s position changed (GPT-3.5-Turbo, Lost in the Middle paper).</p></article>
+<article class="gc"><h4><button class="cl" data-id="embedding">Search by meaning</button></h4><div class="gv"><svg viewBox="0 0 320 190" role="img" aria-label="Texts placed as dots by meaning; the question lands next to the refund texts."><defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b3bce3"/></marker></defs><circle cx="60" cy="50" r="6" fill="#4fc1c6"/><circle cx="80" cy="72" r="6" fill="#4fc1c6"/><circle cx="52" cy="84" r="6" fill="#4fc1c6"/><text x="70" y="32" text-anchor="middle" class="t3">refunds, returns</text><circle cx="230" cy="52" r="6" fill="#8a9bff"/><circle cx="250" cy="76" r="6" fill="#8a9bff"/><circle cx="212" cy="80" r="6" fill="#8a9bff"/><text x="232" y="34" text-anchor="middle" class="t3">shipping</text><circle cx="240" cy="150" r="6" fill="#ff8fc8"/><circle cx="262" cy="166" r="6" fill="#ff8fc8"/><text x="250" y="186" text-anchor="middle" class="t3">jobs</text><circle cx="104" cy="112" r="8" fill="#f7e463"/><text x="112" y="140" text-anchor="start" class="t3 y">“money back?”</text><polyline points="102,106 84,80" class="ed" marker-end="url(#m1)"/></svg></div><p class="small mute">Each text gets an address in meaning-space. Search returns the nearest neighbours, measured by cosine similarity.</p></article>
+<article class="gc"><h4><button class="cl" data-id="rrf">RRF merges two ranked lists</button></h4><div class="gv"><div class="rrf"><div><h5>BM25</h5><ol><li>Doc C</li><li>Doc A</li><li>Doc D</li></ol></div><div><h5>Vector</h5><ol><li>Doc A</li><li>Doc B</li><li>Doc C</li></ol></div><div class="w"><h5>RRF, k = 60</h5><ol><li>A: 1/62 + 1/61 = <b>.0325</b></li><li>C: 1/61 + 1/63 = <b>.0323</b></li><li>B: 1/62 = .0161</li></ol></div></div></div><p class="small mute">Scores from the two searches can’t be added, but ranks can. Items found by both lists rise to the top.</p></article>
+<article class="gc"><h4><button class="cl" data-id="contextual">Contextual retrieval, step by step</button></h4><div class="gv"><div class="bars"><div class="br"><span class="bl">Plain embeddings</span><span class="bt"><i class="m" style="width:100.0%"></i></span><b>5.7%</b></div><div class="br"><span class="bl">+ context notes</span><span class="bt"><i class="b" style="width:64.9%"></i></span><b>3.7%</b></div><div class="br"><span class="bl">+ contextual BM25</span><span class="bt"><i class="b" style="width:50.9%"></i></span><b>2.9%</b></div><div class="br"><span class="bl">+ reranking</span><span class="bt"><i class="g" style="width:33.3%"></i></span><b>1.9%</b></div></div></div><p class="small mute">How often the right chunk was missing from the top 20, lower is better (Anthropic, Introducing Contextual Retrieval).</p></article>
+<article class="gc"><h4><button class="cl" data-id="rerank">Net wide, judge close</button></h4><div class="gv"><svg viewBox="0 0 320 170" role="img" aria-label="A funnel: 150 results from fast search, 20 kept by the reranker, then into the prompt."><defs><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b3bce3"/></marker></defs><polygon points="20,20 300,20 230,70 90,70" fill="#0f3a4a" stroke="#4fc1c6"/><text x="160" y="50" text-anchor="middle" class="t4">search: top 150 (fast)</text><polygon points="78,82 242,82 207,122 113,122" fill="#18265a" stroke="#8a9bff"/><text x="160" y="108" text-anchor="middle" class="t4">reranker: best 20</text><rect x="115" y="134" width="90" height="28" rx="8" fill="#121d47" stroke="#f7e463" stroke-width="1.6"/><text x="160.0" y="153.0" text-anchor="middle" class="t4">prompt</text></svg></div><p class="small mute">Cheap search casts a wide net; a careful model reads question and result together. Costs about 100 to 200 ms more.</p></article>
+<article class="gc"><h4><button class="cl" data-id="toolcall">The tool loop</button></h4><div class="gv"><svg viewBox="0 0 320 170" role="img" aria-label="App sends the question to the LLM; the LLM calls a tool, your code runs it and returns the result; the loop repeats until the LLM answers."><defs><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b3bce3"/></marker></defs><rect x="10" y="64" width="80" height="40" rx="8" fill="#121d47" stroke="#2b3b7c" stroke-width="1.6"/><text x="50.0" y="89.0" text-anchor="middle" class="t4">Your app</text><rect x="130" y="20" width="80" height="40" rx="8" fill="#121d47" stroke="#f7e463" stroke-width="1.6"/><text x="170.0" y="45.0" text-anchor="middle" class="t4">LLM</text><rect x="130" y="110" width="80" height="40" rx="8" fill="#121d47" stroke="#4fc1c6" stroke-width="1.6"/><text x="170.0" y="135.0" text-anchor="middle" class="t4">Tool</text><rect x="240" y="64" width="70" height="40" rx="8" fill="#121d47" stroke="#ffa94d" stroke-width="1.6"/><text x="275.0" y="89.0" text-anchor="middle" class="t4">Answer</text><polyline points="90,74 130,48" class="ed" marker-end="url(#m3)"/><polyline points="160,60 160,110" class="ed" marker-end="url(#m3)"/><polyline points="184,110 184,60" class="ed" marker-end="url(#m3)"/><polyline points="210,40 270,64" class="ed" marker-end="url(#m3)"/><text x="154" y="88" text-anchor="end" class="t3">call</text><text x="190" y="88" text-anchor="start" class="t3">result</text><text x="250" y="46" text-anchor="start" class="t3">done</text></svg></div><p class="small mute">The model only asks. Your code runs the tool and hands back the result, until the model answers instead of calling.</p></article>
+<article class="gc"><h4><button class="cl" data-id="workflow">Why simple first: errors multiply</button></h4><div class="gv"><div class="bars"><div class="br"><span class="bl">1 step</span><span class="bt"><i class="g" style="width:100.0%"></i></span><b>95%</b></div><div class="br"><span class="bl">5 steps</span><span class="bt"><i class="b" style="width:81.5%"></i></span><b>77.4%</b></div><div class="br"><span class="bl">10 steps</span><span class="bt"><i class="o" style="width:63.1%"></i></span><b>59.9%</b></div><div class="br"><span class="bl">20 steps</span><span class="bt"><i class="r" style="width:37.7%"></i></span><b>35.8%</b></div></div></div><p class="small mute">Chance a whole task succeeds when each step is 95% right. Fewer, checked steps win; that’s why workflows come before agents.</p></article>
+<article class="gc"><h4><button class="cl" data-id="multiagent">Editor and reporters</button></h4><div class="gv"><svg viewBox="0 0 320 180" role="img" aria-label="A lead agent sends three helpers off in parallel; each returns a short summary."><defs><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b3bce3"/></marker></defs><rect x="110" y="12" width="100" height="38" rx="8" fill="#121d47" stroke="#f7e463" stroke-width="1.6"/><text x="160.0" y="36.0" text-anchor="middle" class="t4">Lead agent</text><rect x="10" y="110" width="85" height="38" rx="8" fill="#121d47" stroke="#2b3b7c" stroke-width="1.6"/><text x="52.5" y="134.0" text-anchor="middle" class="t4">Helper 1</text><rect x="117" y="110" width="85" height="38" rx="8" fill="#121d47" stroke="#2b3b7c" stroke-width="1.6"/><text x="159.5" y="134.0" text-anchor="middle" class="t4">Helper 2</text><rect x="224" y="110" width="85" height="38" rx="8" fill="#121d47" stroke="#2b3b7c" stroke-width="1.6"/><text x="266.5" y="134.0" text-anchor="middle" class="t4">Helper 3</text><polyline points="140,50 52,110" class="ed" marker-end="url(#m4)"/><polyline points="160,50 160,110" class="ed" marker-end="url(#m4)"/><polyline points="180,50 266,110" class="ed" marker-end="url(#m4)"/><text x="160" y="172" text-anchor="middle" class="t3">each has its own clean desk</text></svg></div><p class="small mute">+90.2% on Anthropic’s research eval, but about 15× the tokens of a chat. Worth it only for big, splittable jobs.</p></article>
+<article class="gc"><h4><button class="cl" data-id="compaction">Clear the desk, keep the notes</button></h4><div class="gv"><svg viewBox="0 0 320 160" role="img" aria-label="A long history is squeezed into a short summary plus a notes file."><defs><marker id="m5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b3bce3"/></marker></defs><rect x="16" y="14" width="110" height="9" rx="3" fill="#2b3b7c"/><rect x="16" y="28" width="110" height="9" rx="3" fill="#2b3b7c"/><rect x="16" y="42" width="110" height="9" rx="3" fill="#2b3b7c"/><rect x="16" y="56" width="110" height="9" rx="3" fill="#2b3b7c"/><rect x="16" y="70" width="110" height="9" rx="3" fill="#2b3b7c"/><rect x="16" y="84" width="110" height="9" rx="3" fill="#2b3b7c"/><rect x="16" y="98" width="110" height="9" rx="3" fill="#2b3b7c"/><rect x="16" y="112" width="110" height="9" rx="3" fill="#2b3b7c"/><text x="71" y="140" text-anchor="middle" class="t3">long history</text><polyline points="136,70 178,70" class="ed" marker-end="url(#m5)"/><rect x="190" y="30" width="114" height="34" rx="8" fill="#18265a" stroke="#f7e463"/><text x="247" y="52" text-anchor="middle" class="t4">short summary</text><rect x="190" y="76" width="114" height="34" rx="8" fill="#18265a" stroke="#4fc1c6"/><text x="247" y="98" text-anchor="middle" class="t4">notes file</text><text x="247" y="140" text-anchor="middle" class="t3">work goes on</text></svg></div><p class="small mute">When the context fills up, summarise and keep key facts outside the context, so the agent keeps going.</p></article>
+<article class="gc"><h4><button class="cl" data-id="passk">pass@k vs pass^k at 75% per try</button></h4><div class="gv"><div class="two"><div class="bars"><div class="br"><span class="bl">k = 1</span><span class="bt"><i class="b" style="width:75.1%"></i></span><b>75%</b></div><div class="br"><span class="bl">k = 3</span><span class="bt"><i class="g" style="width:98.5%"></i></span><b>98.4%</b></div><div class="br"><span class="bl">k = 5</span><span class="bt"><i class="g" style="width:100.0%"></i></span><b>99.9%</b></div></div><div class="bars"><div class="br"><span class="bl">k = 1</span><span class="bt"><i class="b" style="width:100.0%"></i></span><b>75%</b></div><div class="br"><span class="bl">k = 3</span><span class="bt"><i class="o" style="width:56.3%"></i></span><b>42.2%</b></div><div class="br"><span class="bl">k = 5</span><span class="bt"><i class="r" style="width:31.6%"></i></span><b>23.7%</b></div></div></div><p class="lg"><span>at least once (pass@k)</span><span>every time (pass^k)</span></p></div><p class="small mute">The same agent looks great if one try in k must work, and shaky if every try must. Users feel pass^k.</p></article>
+<article class="gc"><h4><button class="cl" data-id="caching">Prompt caching</button></h4><div class="gv"><svg viewBox="0 0 320 130" role="img" aria-label="The stable start of a prompt is cached; only the new end is processed."><defs><marker id="m6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b3bce3"/></marker></defs><rect x="10" y="20" width="200" height="40" rx="8" fill="#0f3a4a" stroke="#4fc1c6"/><text x="110" y="45" text-anchor="middle" class="t4">same start every call (cached)</text><rect x="214" y="20" width="96" height="40" rx="8" fill="#3a3a25" stroke="#f7e463"/><text x="262" y="45" text-anchor="middle" class="t4">new question</text><text x="110" y="86" text-anchor="middle" class="t3">read from cache: faster, cheaper</text><text x="262" y="86" text-anchor="middle" class="t3">processed fresh</text><text x="160" y="116" text-anchor="middle" class="t3 o">change the start and the cache misses</text></svg></div><p class="small mute">100K-token book: 11.5 s → 2.4 s and about 90% cheaper (Anthropic). Keep instructions first and fixed.</p></article>
+<article class="gc"><h4><button class="cl" data-id="routing">Model routing</button></h4><div class="gv"><svg viewBox="0 0 320 160" role="img" aria-label="A router sends easy requests to a small model and hard ones to a big model."><defs><marker id="m7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b3bce3"/></marker></defs><rect x="10" y="60" width="80" height="40" rx="8" fill="#121d47" stroke="#2b3b7c" stroke-width="1.6"/><text x="50.0" y="85.0" text-anchor="middle" class="t4">Request</text><rect x="120" y="60" width="70" height="40" rx="8" fill="#121d47" stroke="#ffa94d" stroke-width="1.6"/><text x="155.0" y="85.0" text-anchor="middle" class="t4">Router</text><rect x="220" y="14" width="90" height="40" rx="8" fill="#121d47" stroke="#4fc1c6" stroke-width="1.6"/><text x="265.0" y="39.0" text-anchor="middle" class="t4">Small model</text><rect x="220" y="106" width="90" height="40" rx="8" fill="#121d47" stroke="#8a9bff" stroke-width="1.6"/><text x="265.0" y="131.0" text-anchor="middle" class="t4">Big model</text><polyline points="90,80 120,80" class="ed" marker-end="url(#m7)"/><polyline points="190,72 220,40" class="ed" marker-end="url(#m7)"/><polyline points="190,88 220,120" class="ed" marker-end="url(#m7)"/><text x="200" y="44" text-anchor="end" class="t3">easy</text><text x="200" y="128" text-anchor="end" class="t3">hard</text></svg></div><p class="small mute">RouteLLM cut cost by 85% while keeping 95% of GPT-4’s quality on MT Bench (LMSYS).</p></article>
+<article class="gc"><h4><button class="cl" data-id="trifecta">The lethal trifecta</button></h4><div class="gv"><svg viewBox="0 0 320 170" role="img" aria-label="A stool with three legs: private data, untrusted content, and a way to send data out. Removing one leg makes it fall."><defs><marker id="m8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b3bce3"/></marker></defs><rect x="40" y="20" width="240" height="22" rx="8" fill="#3e1d2a" stroke="#e8452c"/><text x="160" y="36" text-anchor="middle" class="t4">your agent</text><line x1="70" y1="42" x2="30" y2="150" stroke="#e8452c" stroke-width="5"/><line x1="160" y1="42" x2="160" y2="150" stroke="#e8452c" stroke-width="5"/><line x1="250" y1="42" x2="290" y2="150" stroke="#4fc1c6" stroke-width="5" stroke-dasharray="8 7"/><text x="8" y="166" text-anchor="start" class="t3">private data</text><text x="160" y="166" text-anchor="middle" class="t3">untrusted text</text><text x="312" y="166" text-anchor="end" class="t3">sends data out</text><text x="262" y="100" text-anchor="end" class="t3 g">remove one leg</text></svg></div><p class="small mute">All three together means one hidden instruction can leak your data (Simon Willison). Take away any one leg.</p></article>
+<article class="gc"><h4><button class="cl" data-id="eval">Three levels of evals</button></h4><div class="gv"><svg viewBox="0 0 320 170" role="img" aria-label="A pyramid: many cheap code checks at the bottom, graded reviews in the middle, A/B tests with real users at the top."><defs><marker id="m9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b3bce3"/></marker></defs><polygon points="160,10 215,62 105,62" fill="#3e1d2a" stroke="#ff7a62"/><text x="160" y="52" text-anchor="middle" class="t4">A/B</text><polygon points="102,68 218,68 262,112 58,112" fill="#18265a" stroke="#8a9bff"/><text x="160" y="96" text-anchor="middle" class="t4">human + LLM judge</text><polygon points="54,118 266,118 310,162 10,162" fill="#0f3a4a" stroke="#4fc1c6"/><text x="160" y="146" text-anchor="middle" class="t4">code checks on every change</text></svg></div><p class="small mute">Run cheap code checks on every change, graded reviews on a schedule, and A/B tests for big bets (Hamel Husain).</p></article>
+<article class="gc"><h4><button class="cl" data-id="memorywall">Load late: the memory wall</button></h4><div class="gv"><div class="bars"><div class="br"><span class="bl">Before</span><span class="bt"><i class="m" style="width:100.0%"></i></span><b>36020 tok</b></div><div class="br"><span class="bl">After</span><span class="bt"><i class="b" style="width:55.4%"></i></span><b>19950 tok</b></div></div></div><p class="small mute">Tokens loaded into every Perplexity session before any work starts. Keep the desk small; open the cabinet only when needed.</p></article>
+</div>
+</div></section>
+
+<section class="band alt" id="wins"><div class="wrap">
+<div class="head"><div><h2>What each idea bought, in numbers</h2><p class="mute">Grey is before, colour is after. These are the publishers’ own tests on their own data: strong hints, so measure on yours.</p></div></div>
+<div class="tiles"><div class="tile"><b>−85%</b><span>cost with model routing, at 95% of GPT-4 quality</span><small>RouteLLM</small></div><div class="tile"><b>−50%</b><span>price with the Batch API</span><small>Anthropic</small></div><div class="tile"><b>+18%</b><span>NDCG@10 from hybrid search over BM25</span><small>Elastic</small></div><div class="tile"><b>+90.2%</b><span>multi-agent vs single agent, research eval</span><small>Anthropic</small></div><div class="tile"><b>−90%</b><span>research time with parallel subagents and tool calls</span><small>Anthropic</small></div><div class="tile"><b>−40%</b><span>task time after an agent rewrote tool descriptions</span><small>Anthropic</small></div></div>
+<div class="wins">
+<div class="wr"><div class="wt"><b>Contextual retrieval + BM25 + reranking</b><span>missed chunks · Anthropic</span></div><div class="wb"><span class="bt"><i class="m" style="width:100.0%"></i></span><em>5.7%</em><span class="bt"><i class="g" style="width:33.3%"></i></span><em class="a">1.9%</em></div><div class="wp">-67%</div></div>
+<div class="wr"><div class="wt"><b>Same idea on 9 codebases</b><span>Pass@10 · Claude cookbook</span></div><div class="wb"><span class="bt"><i class="m" style="width:91.5%"></i></span><em>87.15%</em><span class="bt"><i class="g" style="width:100.0%"></i></span><em class="a">95.26%</em></div><div class="wp">+9%</div></div>
+<div class="wr"><div class="wt"><b>Multi-step flow instead of one prompt</b><span>Pass@5 · AlphaCodium via applied-LLMs</span></div><div class="wb"><span class="bt"><i class="m" style="width:43.2%"></i></span><em>19%</em><span class="bt"><i class="g" style="width:100.0%"></i></span><em class="a">44%</em></div><div class="wp">+132%</div></div>
+<div class="wr"><div class="wt"><b>Fine-tuning for Icelandic</b><span>BLEU · OpenAI</span></div><div class="wb"><span class="bt"><i class="m" style="width:71.3%"></i></span><em>62</em><span class="bt"><i class="g" style="width:100.0%"></i></span><em class="a">87</em></div><div class="wp">+40%</div></div>
+<div class="wr"><div class="wt"><b>Prompt caching a 100K-token book</b><span>wait · Anthropic</span></div><div class="wb"><span class="bt"><i class="m" style="width:100.0%"></i></span><em>11.5 s</em><span class="bt"><i class="g" style="width:20.9%"></i></span><em class="a">2.4 s</em></div><div class="wp">-79%</div></div>
+<div class="wr"><div class="wt"><b>Caching while labelling chunks</b><span>cost · Claude cookbook</span></div><div class="wb"><span class="bt"><i class="m" style="width:100.0%"></i></span><em>$9.20</em><span class="bt"><i class="g" style="width:31.0%"></i></span><em class="a">$2.85</em></div><div class="wp">-69%</div></div>
+<div class="wr"><div class="wt"><b>Code execution with MCP</b><span>tokens · Anthropic</span></div><div class="wb"><span class="bt"><i class="m" style="width:100.0%"></i></span><em>150,000</em><span class="bt"><i class="g" style="width:1.3%"></i></span><em class="a">2,000</em></div><div class="wp">-99%</div></div>
+<div class="wr"><div class="wt"><b>Tool Search Tool</b><span>Opus 4 accuracy · Anthropic</span></div><div class="wb"><span class="bt"><i class="m" style="width:66.2%"></i></span><em>49%</em><span class="bt"><i class="g" style="width:100.0%"></i></span><em class="a">74%</em></div><div class="wp">+51%</div></div>
+<div class="wr"><div class="wt"><b>Programmatic tool calling</b><span>tokens · Anthropic</span></div><div class="wb"><span class="bt"><i class="m" style="width:100.0%"></i></span><em>43,588</em><span class="bt"><i class="g" style="width:62.6%"></i></span><em class="a">27,297</em></div><div class="wp">-37%</div></div>
+<div class="wr"><div class="wt"><b>Examples in tool definitions</b><span>accuracy · Anthropic</span></div><div class="wb"><span class="bt"><i class="m" style="width:80.0%"></i></span><em>72%</em><span class="bt"><i class="g" style="width:100.0%"></i></span><em class="a">90%</em></div><div class="wp">+25%</div></div>
+<div class="wr"><div class="wt"><b>Concise tool responses</b><span>tokens per reply · Anthropic</span></div><div class="wb"><span class="bt"><i class="m" style="width:100.0%"></i></span><em>206</em><span class="bt"><i class="g" style="width:35.0%"></i></span><em class="a">72</em></div><div class="wp">-65%</div></div>
+<div class="wr"><div class="wt"><b>Fixing the judge prompt</b><span>judge-human agreement · applied-LLMs</span></div><div class="wb"><span class="bt"><i class="m" style="width:72.3%"></i></span><em>68%</em><span class="bt"><i class="g" style="width:100.0%"></i></span><em class="a">94%</em></div><div class="wp">+38%</div></div>
+<div class="wr"><div class="wt"><b>Load late</b><span>always-loaded tokens · Perplexity</span></div><div class="wb"><span class="bt"><i class="m" style="width:100.0%"></i></span><em>36,020</em><span class="bt"><i class="g" style="width:55.4%"></i></span><em class="a">19,950</em></div><div class="wp">-45%</div></div>
+<div class="wr"><div class="wt"><b>Background compaction</b><span>wait · Perplexity</span></div><div class="wb"><span class="bt"><i class="m" style="width:100.0%"></i></span><em>39 s</em><span class="bt"><i class="g" style="width:5.6%"></i></span><em class="a">2.2 s</em></div><div class="wp">-94%</div></div>
+<div class="wr"><div class="wt"><b>Background compaction</b><span>cost per run · Perplexity</span></div><div class="wb"><span class="bt"><i class="m" style="width:100.0%"></i></span><em>42¢</em><span class="bt"><i class="g" style="width:19.0%"></i></span><em class="a">8¢</em></div><div class="wp">-81%</div></div>
+</div>
+</div></section>
+
+<section class="band" id="hooks"><div class="wrap">
+<div class="head"><div><h2>Six lines to remember it all</h2><p class="mute">Say these out loud before an interview. Each one is a checklist in a single breath.</p></div></div>
+<div class="hooks"><div class="hk"><span>Write a prompt</span><b>Role, Rules, Real examples, Return format</b></div><div class="hk"><span>Cut cost and wait</span><b>Cache, Batch, Route, Trim, Stream</b></div><div class="hk"><span>Build an eval set</span><b>Read, tag, count, fix</b></div><div class="hk"><span>Keep it safe</span><b>Check in, limit power, check out</b></div><div class="hk"><span>Build an agent harness</span><b>Small kit, write code, load late, freeze the start, think only when needed</b></div><div class="hk"><span>Find the right pages</span><b>Two nets, rank votes, net wide, judge close</b></div></div>
+</div></section>
+
+<footer class="band alt"><div class="wrap">
+<p>Built from the lessons in <a class="guide" href="https://claude.ai/artifact/Xtd9d2LBiRt8PgU42UcEs9" target="_blank" rel="noopener">AI engineering from zero</a>: Anthropic, OpenAI and Perplexity engineering posts, plus Hamel Husain, Eugene Yan, Jason Liu, Simon Willison, Chip Huyen and Lilian Weng. Numbers carry their source.</p>
+</div></footer>
+
+<aside id="panel" aria-labelledby="pn" role="dialog" aria-modal="false">
+<button class="x" id="px" type="button">Close</button>
+<p id="pg"></p>
+<h2 id="pn" tabindex="-1"></h2>
+<p id="pp"></p>
+<h5>Memory trick</h5><p id="ph"></p>
+<div id="pnw"><h5>The number</h5><p id="pnum"></p></div>
+<h5>Connects to</h5><div class="chips" id="pl"></div>
+<a id="pa" href="#" target="_blank" rel="noopener">Read the full lesson</a>
+</aside>
+
+<script>
+// Concepts: [id, group, name, plain meaning, memory hook, key number or "", linked ids, lesson anchor]
+const GROUPS = {
+  f: ['Foundations', 'What happens inside the model'],
+  s: ['Search and RAG', 'Giving the model the right pages'],
+  a: ['Agents', 'Models that use tools and take steps'],
+  e: ['Evals', 'Proving it actually works'],
+  p: ['Production', 'Cost, speed, safety, reliability'],
+  h: ['Agent harness', 'Perplexity\u2019s intelligence architecture']
+};
+const C = [
+ ['llm','f','LLM','A big program trained to guess the next piece of text, again and again, until the answer is done.','Super autocomplete: guess, add, repeat.','',['token','transformer','temperature','hallucination','context'],'llm'],
+ ['transformer','f','Transformer and attention','The design inside every modern LLM. Attention lets each word look at every other word and decide which ones matter for it.','Every word glances at all the others.','',['llm','kvcache','token'],'t-0'],
+ ['token','f','Token','A small piece of text, about three quarters of an English word. Models read, write and charge by the token.','Tokens are coins.','About 4 English characters per token',['llm','context','caching','latency'],'tokens'],
+ ['context','f','Context window','The most tokens the model can see at one time: instructions, documents, chat history and tool results together.','The size of the desk.','Answer at the start: 75.8% right. In the middle: 53.8% (Lost in the Middle)',['contextrot','contexteng','rag','token'],'tokens'],
+ ['contextrot','f','Context rot','Accuracy drops as the context gets longer and noisier, even when the answer is in there.','Messy desk, lost paper.','',['context','contexteng','compaction','memorywall'],'tokens'],
+ ['temperature','f','Temperature and top-p','Knobs for how random the word choice is. Low gives steady answers, high gives varied ones.','A spice knob.','',['llm','hallucination'],'t-0'],
+ ['hallucination','f','Hallucination','Confident text that is not true. The model guessed a likely word, not a checked fact.','Fluent is not factual.','',['rag','faithfulness','guardrails','llm'],'guardrails'],
+ ['sysprompt','f','System prompt','Standing instructions that apply to every reply: who the model is, the rules, the format.','The job description. Four Rs: Role, Rules, Real examples, Return format.','',['fewshot','structured','caching','contexteng'],'prompts'],
+ ['fewshot','f','Few-shot examples','Putting a few worked examples in the prompt so the model copies the pattern.','Show, don\u2019t tell.','',['sysprompt','finetune','tooldesign'],'prompts'],
+ ['cot','f','Chain of thought','Letting the model write its reasoning steps before the final answer, so hard problems get more thinking.','Show your working.','',['decider','chaining','llm'],'t-1'],
+ ['structured','f','Structured output','Asking for the answer in a fixed shape, like JSON, so code can read it safely.','Fill in the form, don\u2019t write a letter.','',['sysprompt','toolcall','eval'],'t-1'],
+ ['chaining','f','Prompt chaining','Splitting one big task into small model calls in a row, with a check between steps.','One small step at a time.','Pass@5 went from 19% to 44% with a multi-step flow (AlphaCodium)',['workflow','patterns','cot'],'patterns'],
+ ['finetune','f','Fine-tuning and LoRA','Training a model further on your own examples to change how it behaves. LoRA trains small add-on parts instead of the whole model.','Coaching, not a cheat sheet.','Icelandic BLEU: 62 base, 70 few-shot, 87 fine-tuned; adding RAG dropped it to 83',['rag','fewshot','quant'],'rag'],
+ ['kvcache','f','KV cache','While writing, the model saves its work for the earlier tokens, so each new token is fast.','Don\u2019t re-read the whole book for every new word.','',['transformer','caching','latency','prefix'],'t-0'],
+ ['quant','f','Quantization and distillation','Making models smaller and cheaper: store numbers with fewer bits, or train a small student model to copy a big one.','Same answers, lighter backpack.','',['finetune','routing','latency'],'t-0'],
+
+ ['embedding','s','Embedding','A list of numbers that stands for a text\u2019s meaning. Texts with similar meaning get nearby numbers.','An address in meaning-town.','',['vectordb','cosine','hybrid','contextual'],'embeddings'],
+ ['vectordb','s','Vector database','A store built to find the nearest embeddings fast, using shortcut indexes like HNSW (approximate nearest neighbour).','A library shelved by topic.','',['embedding','cosine','hybrid'],'embeddings'],
+ ['cosine','s','Cosine similarity','How closely two embeddings point the same way. 1 means the same meaning, 0 means unrelated.','Same direction, same idea.','',['embedding','vectordb'],'embeddings'],
+ ['bm25','s','BM25 keyword search','Classic keyword ranking. It scores a document higher when it has the question\u2019s rare words, without over-rewarding repeats.','Rare words rule.','',['hybrid','rrf','contextual'],'bm25'],
+ ['hybrid','s','Hybrid search','Run keyword search and meaning search together, then merge the two lists.','Two nets catch more fish.','NDCG@10 up 18% over BM25 alone (Elastic)',['bm25','embedding','rrf','rerank'],'hybrid'],
+ ['rrf','s','RRF (Reciprocal Rank Fusion)','A way to merge ranked lists. Each item gets 1 \u00f7 (60 + its rank) from every list it is in; add them up and sort.','Rank votes, not raw scores.','k = 60 comes from Cormack et al., 2009',['hybrid','bm25','rerank'],'hybrid'],
+ ['chunking','s','Chunking','Cutting documents into small pieces so search can return just the part that answers.','One card, one idea.','Up to 9% recall difference between strategies (Chroma)',['contextual','embedding','rag'],'chunking'],
+ ['contextual','s','Contextual retrieval','Before indexing, a small model writes a short note on where each chunk came from, and the note is stored with the chunk.','Label the page before you file it.','Missed chunks: 5.7% \u2192 1.9% with context, BM25 and reranking (Anthropic)',['chunking','bm25','embedding','rerank','caching'],'contextual'],
+ ['rerank','s','Reranker','A slower, careful model that reads the question and each result together and re-scores the best ones.','Net wide, judge close.','Retrieve 150, keep the best 20 (Anthropic)',['hybrid','contextual','rag','latency'],'rerank'],
+ ['queryrewrite','s','Query rewriting and HyDE','Fix the question before searching: rewrite it, split it, or write a fake answer and search with that (HyDE).','Ask the librarian better.','',['hybrid','rag','agenticsearch'],'t-2'],
+ ['rag','s','RAG','Retrieval-augmented generation: fetch the relevant text first, put it in the prompt, then let the model answer from it.','Open-book exam.','',['hybrid','rerank','faithfulness','finetune','hallucination'],'rag'],
+ ['retrievalmetrics','s','Recall, precision, MRR, NDCG','Scores for search. Recall: did we find the right item? Precision: was the rest useful? MRR and NDCG: is the best result near the top?','Did we catch it? Was the catch clean? Top spots count most.','',['eval','hybrid','rerank'],'t-2'],
+ ['faithfulness','s','Faithfulness','Every claim in the answer is backed by the retrieved text, not made up.','Cite your page.','',['rag','hallucination','judge'],'t-2'],
+ ['agenticsearch','s','Agentic search','The model searches by itself in a loop, with tools like grep or web search, instead of one fixed retrieval step.','Let the reader walk the shelves.','',['agent','rag','toolcall'],'rag'],
+
+ ['toolcall','a','Tool use (function calling)','The model asks your code to run a function, like search or send, and reads the result. Your code does the acting.','Model asks, code acts.','',['mcp','agent','tooldesign','structured'],'tools'],
+ ['mcp','a','MCP','Model Context Protocol: one open standard for plugging tools and data into any AI app.','USB-C for AI tools.','',['toolcall','codeexec','toolsearch'],'tools'],
+ ['agent','a','Agent','A model in a loop that chooses its own next step: think, call a tool, read the result, repeat until done.','Act, observe, repeat.','',['workflow','toolcall','react','contexteng'],'patterns'],
+ ['workflow','a','Workflow','The steps are fixed in your code, with model calls inside them. Predictable and easy to test.','Train on tracks. Recipe first, chef later.','95% right per step over 10 steps = only 60% for the whole task',['agent','patterns','chaining'],'patterns'],
+ ['patterns','a','Five patterns','Prompt chaining, routing, parallel calls, orchestrator-workers, evaluator-optimizer. Most products need only these.','Chain, route, split, lead, review.','',['workflow','multiagent','chaining','routing'],'patterns'],
+ ['react','a','ReAct','The basic agent loop: reason about what to do, act with a tool, observe the result, then reason again.','Think, do, look.','',['agent','toolcall','cot'],'t-3'],
+ ['multiagent','a','Orchestrator and subagents','A lead agent plans and hands parts of the job to helper agents, each with its own clean context, then combines their short reports.','Editor and reporters.','+90.2% on Anthropic\u2019s research eval; about 15\u00d7 the tokens of a chat',['patterns','contexteng','agent','compaction'],'multiagent'],
+ ['contexteng','a','Context engineering','Choosing exactly what the model sees at each step, and leaving the rest out.','Right tokens, right time.','',['context','compaction','memorywall','toolsearch'],'context'],
+ ['compaction','a','Compaction and memory','When the history gets long, summarise it and keep key facts in a notes file, so work can go on.','Clear the desk, keep the notes.','',['contexteng','asynccompaction','harness'],'context'],
+ ['harness','a','Long-running harness','The setup around a coding agent: a feature list, a progress file, git commits and tests, so each new session picks up cleanly.','Leave a note for the next shift.','',['compaction','agent','idempotency'],'context'],
+ ['tooldesign','a','Tool design (ACI)','Designing tools for the model to use: clear names, one job each, short outputs, helpful errors, worked examples.','Clear name, clear job, clear error.','Examples in tool definitions: 72% \u2192 90% accuracy (Anthropic)',['toolcall','risc','toolsearch','codeexec'],'tooldesign'],
+ ['codeexec','a','Code execution with MCP','The model writes a small program that calls tools and filters data, instead of passing every result through its context.','Write code, not fifty calls.','150,000 \u2192 2,000 tokens (\u221298.7%) in Anthropic\u2019s example',['mcp','codemode','tooldesign'],'tooldesign'],
+ ['toolsearch','a','Tool search','Keep most tool definitions off the desk and let the model look up the one it needs.','Fetch the tool from the shelf.','Opus 4: 49% \u2192 74% accuracy; ~77K \u2192 ~8.7K tokens',['tooldesign','contexteng','memorywall'],'tooldesign'],
+
+ ['eval','e','Evals and golden set','Tests that score your system\u2019s answers on a fixed set of real cases, at three levels: code checks, graded reviews, A/B tests.','A tasting spoon. No taste test, no menu change.','',['erroranalysis','judge','regression','trace'],'whyevals'],
+ ['erroranalysis','e','Error analysis','Read real outputs, tag what went wrong, count the tags, fix the biggest one first.','Read, tag, count, fix.','',['eval','trace','flywheel'],'buildevals'],
+ ['judge','e','LLM-as-judge','A model grades answers with a clear rule. Check it against human labels before you trust it.','Judge the judge first.','Judge-human agreement 68% \u2192 94% after fixing the rule',['eval','faithfulness','erroranalysis'],'judge'],
+ ['passk','e','pass@k and pass^k','pass@k: at least one of k tries works. pass^k: all k tries work. Users need the second one.','At least once vs every time.','At 75% per try: pass@3 = 98%, pass^3 = 42%',['eval','agent','regression'],'agentevals'],
+ ['regression','e','Capability and regression evals','Capability evals test new skills; regression evals check old ones still work after a prompt or model change.','New tricks, old tricks.','',['eval','passk','abtest'],'t-4'],
+ ['trace','e','Trace and observability','The full record of one run: every prompt, tool call, output, time and cost.','The black box recorder.','',['erroranalysis','eval','latency'],'observability'],
+ ['abtest','e','A/B testing','Show two versions to real users and compare real outcomes like resolution or clicks.','Real users vote with their actions.','',['eval','regression','flywheel'],'whyevals'],
+
+ ['caching','p','Prompt caching','The provider saves its work on an identical prompt start, so repeat calls are faster and cheaper.','Prep the dal once.','100K-token book: 11.5 s \u2192 2.4 s, cost \u221290% (Anthropic)',['prefix','sysprompt','kvcache','batch'],'cost'],
+ ['batch','p','Batch API','Send work that isn\u2019t urgent to be done within hours, for about half price.','Night shift discount.','\u221250% price',['caching','routing'],'cost'],
+ ['routing','p','Model routing','Send each request to the cheapest model that can handle it; easy ones go to a small model.','Junior cook for chai.','\u221285% cost at 95% of GPT-4 quality (RouteLLM)',['decider','batch','quant','latency'],'cost'],
+ ['semcache','p','Answer caching','Save whole answers and reuse them when the same or a very similar question comes again.','Same question, saved answer.','',['caching','latency'],'cost'],
+ ['latency','p','Latency, TTFT, p95','How long users wait. TTFT is time to the first word; p95 is the time 95% of requests finish within.','Users feel the slow tail.','',['streaming','routing','caching','trace'],'cost'],
+ ['streaming','p','Streaming and rate limits','Show words as they arrive so waiting feels shorter; stay under the provider\u2019s request limits with queues and retries.','Show words as they come.','',['latency','idempotency'],'t-5'],
+ ['guardrails','p','Guardrails','Checks before and after the model that block bad input, risky actions or bad output.','Check in, limit power, check out.','',['injection','trifecta','hallucination'],'guardrails'],
+ ['injection','p','Prompt injection','Hidden instructions inside a web page, email or file that try to take over the model.','A forged note in the inbox.','',['trifecta','guardrails','agent'],'guardrails'],
+ ['trifecta','p','Lethal trifecta','Private data + untrusted content + a way to send data out = a leak waiting to happen. Remove one of the three.','Break one leg of the stool.','',['injection','guardrails','toolcall'],'guardrails'],
+ ['idempotency','p','Idempotency and retries','Design actions so doing them twice has the same effect as once, then retrying after a failure is safe.','Pressing the lift button twice still calls one lift.','',['streaming','harness','toolcall'],'observability'],
+ ['flywheel','p','Data flywheel','Real usage gives traces, traces give evals and fixes, fixes give a better product and more usage.','Every user makes it better.','',['trace','erroranalysis','abtest'],'observability'],
+
+ ['risc','h','Small kit (few simple tools)','Give the agent a handful of simple, general tools instead of many special ones; too many tools confuse models.','Few simple tools beat many fancy ones.','Perplexity: 42 tools \u2192 about 12',['tooldesign','codemode','toolsearch'],'intelligence-architecture'],
+ ['codemode','h','Code Mode','The model writes one small program that loops over tools, instead of calling them one by one.','Write code, load less.','\u221221 to 29% input tokens, \u22128 to 12% cost (Perplexity)',['codeexec','risc'],'intelligence-architecture'],
+ ['memorywall','h','Load late (memory wall)','The context window is a small, costly desk; files are a big, cheap cabinet. Load things onto the desk only when needed.','Desk small, cabinet big.','Always-loaded context: 36,020 \u2192 19,950 tokens (Perplexity)',['contexteng','toolsearch','contextrot'],'intelligence-architecture'],
+ ['prefix','h','Freeze the start (prefix caching)','Never change the start of the prompt mid-session, so the saved cache keeps working.','Don\u2019t touch the first page.','Cache hits 90.9% \u2192 94.8%, about 37% cheaper (Perplexity)',['caching','kvcache','sysprompt'],'intelligence-architecture'],
+ ['asynccompaction','h','Background compaction','Summarise old history in the background, before it is needed, so the user never waits for it.','Tidy the desk while they talk.','Wait 39 s \u2192 2.2 s; cost 42\u00a2 \u2192 8\u00a2 (Perplexity)',['compaction','latency'],'intelligence-architecture'],
+ ['decider','h','Decider models','Small, cheap models answer the easy yes/no checks; the big model is kept for hard choices.','Think only when needed.','',['routing','cot','risc'],'intelligence-architecture']
+];
+
+{
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const GUIDE = /pages\.dev$/.test(location.hostname) ? 'index.html' : 'https://claude.ai/artifact/Xtd9d2LBiRt8PgU42UcEs9';
+  $$('a.guide, #guide-link').forEach(a => a.href = GUIDE);
+  const byId = Object.fromEntries(C.map(c => [c[0], c]));
+  // links go both ways
+  const rel = {};
+  C.forEach(c => { rel[c[0]] = rel[c[0]] || new Set(); c[6].forEach(l => { rel[c[0]].add(l); (rel[l] = rel[l] || new Set()).add(c[0]); }); });
+  const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const grid = $('#mapgrid');
+  grid.innerHTML = Object.entries(GROUPS).map(([g, [name, sub]]) =>
+    `<div class="grp" style="--c:var(--${g})"><h3>${esc(name)}</h3><p>${esc(sub)}</p><div class="chips">` +
+    C.filter(c => c[1] === g).map(c => `<button type="button" class="chip" data-id="${c[0]}" style="--c:var(--${g})">${esc(c[2])}</button>`).join('') +
+    `</div></div>`).join('');
+  const panel = $('#panel');
+  let current = null, opener = null;
+  function mark(id) {
+    $$('#mapgrid .chip').forEach(ch => {
+      const i = ch.dataset.id;
+      ch.classList.toggle('sel', i === id);
+      ch.classList.toggle('link', !!id && i !== id && rel[id].has(i));
+    });
+    $$('.nd').forEach(n => n.classList.toggle('on', n.dataset.id === id));
+  }
+  function open(id, from) {
+    const c = byId[id]; if (!c) return;
+    current = id; if (from) opener = from;
+    const [ , g, name, plain, hook, num, , lesson] = c;
+    panel.style.setProperty('--c', `var(--${g})`);
+    $('#pg').textContent = GROUPS[g][0];
+    $('#pn').textContent = name;
+    $('#pp').textContent = plain;
+    $('#ph').textContent = hook;
+    $('#pnw').hidden = !num;
+    $('#pnum').textContent = num;
+    $('#pl').innerHTML = [...rel[id]].filter(i => byId[i]).map(i => `<button type="button" class="chip" data-id="${i}" style="--c:var(--${byId[i][1]})">${esc(byId[i][2])}</button>`).join('');
+    $('#pa').href = GUIDE + '#' + lesson;
+    panel.classList.add('open');
+    mark(id);
+    $('#pn').focus({preventScroll: true});
+  }
+  function close() {
+    panel.classList.remove('open'); current = null; mark(null);
+    if (opener && document.contains(opener)) opener.focus({preventScroll: true});
+  }
+  document.addEventListener('click', ev => {
+    const t = ev.target.closest('[data-id]');
+    if (t && !t.classList.contains('off')) { open(t.dataset.id, panel.contains(t) ? null : t); return; }
+    if (panel.classList.contains('open') && !panel.contains(ev.target)) close();
+  });
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape' && panel.classList.contains('open')) close();
+    const t = ev.target.closest && ev.target.closest('.nd[data-id]');
+    if (t && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); open(t.dataset.id, t); }
+  });
+  $('#px').addEventListener('click', ev => { ev.stopPropagation(); close(); });
+  const q = $('#q'), count = $('#count');
+  function filter() {
+    const r = q.value.trim().toLowerCase(), s = r.length > 4 ? r.replace(/(ing|es|e|s)$/, "") : r;
+    let n = 0;
+    $$('#mapgrid .chip').forEach(ch => {
+      const c = byId[ch.dataset.id];
+      const hit = !s || (c[2] + ' ' + c[3] + ' ' + c[4]).toLowerCase().includes(s);
+      ch.classList.toggle('dim', !hit); if (hit) n++;
+    });
+    count.textContent = s ? `${n} of ${C.length} match` : `${C.length} concepts`;
+  }
+  q.addEventListener('input', filter); filter();
+  addEventListener('claude:export', ev => ev.detail.setRows('#mapgrid', C.map(c => ({Group: GROUPS[c[1]][0], Concept: c[2], Meaning: c[3], 'Memory trick': c[4], Number: c[5], 'Connects to': [...rel[c[0]]].map(i => byId[i][2]).join(', ')}))));
+}
+</script>
+</body>
+</html>
