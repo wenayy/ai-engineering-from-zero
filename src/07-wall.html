@@ -1,0 +1,62 @@
+
+<section class="band" id="beforeafter">
+<div class="wrap">
+<div class="part"><span class="tag">Wall</span><h2>Before vs after: every measured change in one place</h2></div>
+<p class="mute">Each row: what the team changed, the number before and after, and why it worked. Most figures are the publishers' own tests on their own data, so treat them as strong hints, then measure on yours.</p>
+<div class="tw"><table class="stack wall"><thead><tr><th>Change</th><th>Before → after</th><th>Why it worked</th><th>Source</th></tr></thead><tbody>
+<tr><td>Contextual embeddings + contextual BM25 + reranking</td><td>Retrieval failures <b>5.7% → 1.9%</b> (−67%)</td><td>Chunks regained their context; exact words caught by BM25; a careful reranker picked the best</td><td><a href="https://anthropic.com/news/contextual-retrieval">Anthropic</a></td></tr>
+<tr><td>Same idea, replicated on code</td><td>Pass@10 <b>87.15% → 95.26%</b></td><td>Context + hybrid + rerank</td><td><a href="https://platform.claude.com/cookbook/capabilities-contextual-embeddings-guide">Claude cookbook</a></td></tr>
+<tr><td>Hybrid search with RRF</td><td>NDCG@10 <b>+18%</b> vs BM25 (tuned blend up to +24%)</td><td>Keyword and meaning search catch different things</td><td><a href="https://www.elastic.co/search-labs/blog/improving-information-retrieval-elastic-stack-hybrid">Elastic</a></td></tr>
+<tr><td>Better chunking</td><td>Up to <b>9% recall</b> difference between strategies</td><td>Focused chunks embed more clearly, waste fewer tokens</td><td><a href="https://www.trychroma.com/research/evaluating-chunking">Chroma</a></td></tr>
+<tr><td>Answer position in long context</td><td><b>75.8%</b> (first) vs <b>53.8%</b> (middle)</td><td>Models attend most to the start and end</td><td><a href="https://ar5iv.labs.arxiv.org/html/2307.03172">Lost in the Middle</a></td></tr>
+<tr><td>Multi-step flow instead of one prompt</td><td>Pass@5 <b>19% → 44%</b></td><td>Each small step is easier to get right and check</td><td><a href="https://oreilly.com/radar/what-we-learned-from-a-year-of-building-with-llms-part-i/">Applied-LLMs (AlphaCodium)</a></td></tr>
+<tr><td>Few-shot, then fine-tuning (Icelandic)</td><td>BLEU <b>62 → 70 → 87</b>; adding RAG dropped it to 83</td><td>Behaviour problem, so fine-tuning helped and extra retrieved text distracted</td><td><a href="https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy">OpenAI</a></td></tr>
+<tr><td>Prompt caching a 100k-token book</td><td>Latency <b>11.5 s → 2.4 s</b>, cost −90%</td><td>Reused processing of the identical prefix</td><td><a href="https://claude.com/resources/articles/prompt-caching">Anthropic</a></td></tr>
+<tr><td>Caching while contextualizing chunks</td><td>Cost <b>≈ $9.20 → ≈ $2.85</b></td><td>The document is the shared prefix for every chunk</td><td><a href="https://platform.claude.com/cookbook/capabilities-contextual-embeddings-guide">Claude cookbook</a></td></tr>
+<tr><td>Batch API</td><td>Price <b>−50%</b></td><td>Provider schedules non-urgent work flexibly</td><td><a href="https://claude.com/resources/articles/message-batches-api">Anthropic</a></td></tr>
+<tr><td>Model routing (RouteLLM)</td><td>Cost <b>−85%</b> at 95% of GPT-4 quality (MT Bench)</td><td>Easy questions go to a cheap model</td><td><a href="https://lmsys.org/blog/2024-07-01-routellm/">LMSYS</a></td></tr>
+<tr><td>Multi-agent research</td><td><b>+90.2%</b> vs single agent</td><td>Parallel, clean contexts spend more useful tokens</td><td><a href="https://anthropic.com/engineering/multi-agent-research-system">Anthropic</a></td></tr>
+<tr><td>Parallel subagents and tool calls</td><td>Research time up to <b>−90%</b></td><td>Work done side by side, not one after another</td><td><a href="https://anthropic.com/engineering/multi-agent-research-system">Anthropic</a></td></tr>
+<tr><td>Agent rewrites tool descriptions</td><td>Task time <b>−40%</b></td><td>Clearer tools, fewer wrong calls</td><td><a href="https://anthropic.com/engineering/multi-agent-research-system">Anthropic</a></td></tr>
+<tr><td>Code execution with MCP</td><td>Tokens <b>150,000 → 2,000</b> (−98.7%)</td><td>Load tools on demand; filter data in code</td><td><a href="https://anthropic.com/engineering/code-execution-with-mcp">Anthropic</a></td></tr>
+<tr><td>Tool Search Tool</td><td>Opus 4 accuracy <b>49% → 74%</b>; ~77K → ~8.7K tokens</td><td>Fewer, more relevant tool definitions in context</td><td><a href="https://anthropic.com/engineering/advanced-tool-use">Anthropic</a></td></tr>
+<tr><td>Programmatic tool calling</td><td>Tokens <b>43,588 → 27,297</b></td><td>Intermediate results stay in code, not context</td><td><a href="https://anthropic.com/engineering/advanced-tool-use">Anthropic</a></td></tr>
+<tr><td>Examples in tool definitions</td><td>Accuracy <b>72% → 90%</b></td><td>Examples show how parameters are really used</td><td><a href="https://anthropic.com/engineering/advanced-tool-use">Anthropic</a></td></tr>
+<tr><td>Concise tool responses</td><td><b>206 → 72</b> tokens per response</td><td>Only the fields the agent needs</td><td><a href="https://anthropic.com/engineering/writing-tools-for-agents">Anthropic</a></td></tr>
+<tr><td>Iterating the judge prompt</td><td>Judge-human agreement <b>68% → 94%</b></td><td>Fixed unclear criteria after reading disagreements</td><td><a href="https://oreilly.com/radar/what-we-learned-from-a-year-of-building-with-llms-part-i/">Applied-LLMs</a></td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="band alt" id="field">
+<div class="wrap">
+<div class="part"><span class="tag">Field</span><h2>Lessons from the field: problems teams hit, and the fix</h2></div>
+<div class="cards">
+<div class="card"><h4>Quality stuck at a plateau</h4><p class="p">Rechat's Lucy: every fix broke something else.</p><p class="f">Built three levels of evals and looked at traces daily. <a href="https://hamel.dev/blog/posts/evals/">Hamel</a></p></div>
+<div class="card"><h4>50 subagents for a simple question</h4><p class="p">Anthropic's early research agent over-spent wildly.</p><p class="f">Effort-scaling rules written into the prompt. <a href="https://anthropic.com/engineering/multi-agent-research-system">Anthropic</a></p></div>
+<div class="card"><h4>Agents trusted SEO spam</h4><p class="p">Research agents picked content farms over papers.</p><p class="f">Human review found it; source-quality heuristics added. <a href="https://anthropic.com/engineering/multi-agent-research-system">Anthropic</a></p></div>
+<div class="card"><h4>Subagents duplicated each other</h4><p class="p">Vague tasks like "research the chip shortage".</p><p class="f">Each subagent gets objective, format, tools, boundaries. <a href="https://anthropic.com/engineering/multi-agent-research-system">Anthropic</a></p></div>
+<div class="card"><h4>Coding agent declared victory early</h4><p class="p">Sessions saw some progress and stopped.</p><p class="f">JSON feature list, one feature per session, real end-to-end tests. <a href="https://anthropic.com/engineering/effective-harnesses-for-long-running-agents">Anthropic</a></p></div>
+<div class="card"><h4>Tool errors from relative paths</h4><p class="p">The SWE-bench agent got lost after changing folders.</p><p class="f">Required absolute paths (poka-yoke). <a href="https://anthropic.com/engineering/building-effective-agents">Anthropic</a></p></div>
+<div class="card"><h4>Tool definitions ate the context</h4><p class="p">5 MCP servers ≈ 55K tokens before any work; some setups 134K.</p><p class="f">Tool search and code execution load tools on demand. <a href="https://anthropic.com/engineering/advanced-tool-use">Anthropic</a></p></div>
+<div class="card"><h4>Vector index went stale</h4><p class="p">Claude Code's early RAG index drifted from the real code.</p><p class="f">Agentic search with grep and glob, reading live files. <a href="https://officechai.com/ai/claude-researcher-explains-how-agentic-search-performed-better-than-rag-for-code-generation/">Boris Cherny</a></p></div>
+<div class="card"><h4>Feedback buttons said nothing</h4><p class="p">Generic thumbs gave weak, rare signal.</p><p class="f">Specific copy: "Did we answer your question correctly?" <a href="https://jxnl.co/writing/2024/05/22/systematically-improving-your-rag/">Jason Liu</a></p></div>
+<div class="card"><h4>Indexes out of sync</h4><p class="p">Keyword and vector indices in separate systems drifted apart.</p><p class="f">Hybrid search in one database. <a href="https://jxnl.co/writing/2024/05/22/systematically-improving-your-rag/">Jason Liu</a></p></div>
+<div class="card"><h4>RAG made results worse</h4><p class="p">Extra retrieved text lowered a fine-tuned model's score (87 → 83).</p><p class="f">Use RAG for knowledge gaps, fine-tuning for behaviour. <a href="https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy">OpenAI</a></p></div>
+<div class="card"><h4>High temperature for variety</h4><p class="p">Outputs started missing or inventing items.</p><p class="f">Shuffle inputs or vary phrasing instead. <a href="https://oreilly.com/radar/what-we-learned-from-a-year-of-building-with-llms-part-i/">Applied-LLMs</a></p></div>
+<div class="card"><h4>Crash meant start over</h4><p class="p">Long agent runs died midway and restarted from zero.</p><p class="f">Checkpoints, resume, retries, graceful tool errors. <a href="https://anthropic.com/engineering/multi-agent-research-system">Anthropic</a></p></div>
+<div class="card"><h4>Needle tests looked great</h4><p class="p">Long-context "needle in a haystack" scores didn't predict real tasks; results depended heavily on the kind of fact being looked for.</p><p class="f">Test with your real documents and questions. <a href="https://oreilly.com/radar/what-we-learned-from-a-year-of-building-with-llms-part-i/">Applied-LLMs</a></p></div>
+<div class="card"><h4>"95% of attacks blocked"</h4><p class="p">Guardrail classifiers leave a 5% hole attackers aim for.</p><p class="f">Don't combine private data, untrusted input and outbound access. <a href="https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/">Simon Willison</a></p></div>
+<div class="card"><h4>Copied the 800/400 chunk default</h4><p class="p">Large overlapping chunks wasted tokens with poor precision.</p><p class="f">~200-token recursive chunks, then measure. <a href="https://www.trychroma.com/research/evaluating-chunking">Chroma</a></p></div>
+</div>
+
+<h3 style="margin-top:34px">How practice changed, year by year</h3>
+<div class="time">
+<div class="ti"><b>2023</b><p>Vector-database RAG becomes the default pattern. Lilian Weng maps agents as planning + memory + tools; Eugene Yan writes the "patterns" (evals, RAG, caching, guardrails, feedback). "Lost in the Middle" shows long context isn't free.</p></div>
+<div class="ti"><b>2024 H1</b><p>Hamel's "Your AI Product Needs Evals" (Mar) and the applied-LLMs "year of building" series push evals, small prompts and keyword search back into the toolbox.</p></div>
+<div class="ti"><b>2024 H2</b><p>Prompt caching ships (Aug). Contextual Retrieval (Sep) shows hybrid + context + rerank. Batch APIs at half price. MCP launches (25 Nov). "Building effective agents" (Dec) says: simple first.</p></div>
+<div class="ti"><b>2025</b><p>Chip Huyen on agent failure modes (Jan). Claude Code favours agentic search over a vector index. Multi-agent research and the lethal trifecta (Jun). Tools for agents and context engineering (Sep). Code execution with MCP, advanced tool use and long-running harnesses (Nov).</p></div>
+<div class="ti"><b>Lately</b><p>The focus moved from "which prompt" to "which context, which tools, which evals": just-in-time context, tool search, agent evals with pass^k, and spending tokens where value is.</p></div>
+</div>
+</div>
+</section>
