@@ -21,6 +21,7 @@
 <tr><td>Anthropic</td><td>Cache write 1.25× normal input (5-minute cache) or 2× (1-hour); cache read 0.1× (90% off)</td><td>You mark up to 4 breakpoints; order is tools → system → messages; prefix must be 100% identical; 5-minute life refreshed on each use</td></tr>
 <tr><td>OpenAI</td><td>Automatic; cached input discounted up to 95% (most models bill it at 0.1×, some at 0.05×)</td><td>Prompts of at least 1,024 tokens (newer models); static first; optional <code>prompt_cache_key</code>; watch <code>cached_tokens</code> in the usage field</td></tr>
 </tbody></table></div>
+<p class="balegend"><span class="sw o"></span>before <span class="sw n"></span>after. A <b>&minus;</b> is a saving (good for cost, time, tokens); a <b>+</b> is a gain (good for accuracy). Where only one teal bar shows a minus, its length is the size of the saving.</p>
 <div class="ba">
 <div class="barow"><div><h4>Chat with a 100,000-token book (Anthropic)</h4><p>Same question, book cached after the first call.</p></div><div class="bars"><div class="bar"><span>Latency before</span><i class="o" style="width:100%">11.5 s</i></div><div class="bar"><span>Latency after</span><i class="n" style="width:21%">2.4 s (−79%)</i></div><div class="bar"><span>Cost</span><i class="n" style="width:90%">−90%</i></div></div></div>
 <div class="barow"><div><h4>Multi-turn chat with long instructions</h4><p>Anthropic's published example.</p></div><div class="bars"><div class="bar"><span>Latency before</span><i class="o" style="width:100%">≈ 10 s</i></div><div class="bar"><span>Latency after</span><i class="n" style="width:25%">≈ 2.5 s (−75%)</i></div><div class="bar"><span>Cost</span><i class="n" style="width:53%">−53%</i></div></div></div>
@@ -49,6 +50,7 @@
 
 <h4>3. Model routing: small model for easy questions</h4>
 <p>Most questions don't need the biggest model. A router sends easy ones to a cheap model and hard ones to a strong model. LMSYS's RouteLLM (routers trained on Chatbot Arena preference data, routing between GPT-4 Turbo and Mixtral) cut costs by <b>85% on MT Bench</b>, 45% on MMLU and 35% on GSM8K while keeping <b>95% of GPT-4's quality</b>.</p>
+<p class="balegend"><span class="sw o"></span>before <span class="sw n"></span>after. A <b>&minus;</b> is a saving (good for cost, time, tokens); a <b>+</b> is a gain (good for accuracy). Where only one teal bar shows a minus, its length is the size of the saving.</p>
 <div class="ba"><div class="barow"><div><h4>RouteLLM cost reduction at 95% of GPT-4 quality</h4><p>Bigger bar = more money saved.</p></div><div class="bars"><div class="bar"><span>MT Bench</span><i class="n" style="width:85%">−85%</i></div><div class="bar"><span>MMLU</span><i class="n" style="width:45%">−45%</i></div><div class="bar"><span>GSM8K</span><i class="n" style="width:35%">−35%</i></div></div></div></div>
 
 <h4>4. Trim the context</h4>
@@ -214,6 +216,7 @@ print("cache write:", u.cache_creation_input_tokens, "cache read:", u.cache_read
 <p><b>Action complexity</b> = how many steps a task needs. <b>Decision complexity</b> = how hard the choices are. Their goal: spend model thinking on hard <i>decisions</i>, not on many easy <i>actions</i>. A loop of 1,000 easy steps should not cost 1,000 frontier-model calls. <b>Decider models</b> = small, cheap models that answer fuzzy yes/no checks that are "easier to express in English than in code", so the big model is called only when a check fails. They also run two models together: one acts, another critiques (an actor and a critic).</p>
 
 <h4>Before vs after (Perplexity's own numbers)</h4>
+<p class="balegend"><span class="sw o"></span>before <span class="sw n"></span>after. A <b>&minus;</b> is a saving (good for cost, time, tokens); a <b>+</b> is a gain (good for accuracy). Where only one teal bar shows a minus, its length is the size of the saving.</p>
 <div class="ba">
 <div class="barow"><div><h4>Always-loaded context</h4><p>Their worked example.</p></div><div class="bars"><div class="bar"><span>Before</span><i class="o" style="width:100%">36,020 tokens</i></div><div class="bar"><span>After</span><i class="n" style="width:55%">19,950 (−45%)</i></div></div></div>
 <div class="barow"><div><h4>Skills in a typical session</h4><p>Median session's skill catalog.</p></div><div class="bars"><div class="bar"><span>Before</span><i class="o" style="width:100%">41 skills</i></div><div class="bar"><span>After</span><i class="n" style="width:37%">15</i></div></div></div>

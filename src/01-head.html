@@ -108,6 +108,17 @@ td b{color:var(--yel)}
 .bar{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
 .bar i{display:block;height:24px;border-radius:6px;font-style:normal;color:#0b1433;font-weight:600;font-size:13.5px;line-height:24px;padding:0 8px;white-space:nowrap;overflow:visible}
 .bar .o{background:#6c78a8}.bar .n{background:var(--teal)}
+.balegend{font-size:14px;color:var(--mute);margin:14px 0 0;max-width:none}
+.balegend .sw,.howto .sw{display:inline-block;width:26px;height:10px;border-radius:5px;margin:0 6px 0 2px;vertical-align:0}
+.sw.o{background:#6c78a8}.sw.n{background:var(--teal)}
+tr.exr td{padding-top:0;border-top:0}
+.ex{background:var(--panel2);border-radius:12px;padding:10px 14px;margin:0 0 8px;font-size:14.5px}
+.ex p{margin:4px 0;max-width:none}
+.ex span{display:inline-block;min-width:7.5em;font-weight:600;color:var(--mute);font-size:13px;text-transform:uppercase;letter-spacing:.03em}
+.exw{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:3px}
+.exw b{color:var(--yel)}
+.ex .tr{color:var(--teal);font-weight:600}
+@media(max-width:600px){.stack td.exc{padding-inline-start:0}.stack td.exc::before{display:none}.ex span{display:block}}
 /* field */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:16px}
 .card{background:var(--panel);border-radius:16px;padding:16px}
